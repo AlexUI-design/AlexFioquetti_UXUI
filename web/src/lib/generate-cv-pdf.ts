@@ -341,24 +341,15 @@ export async function generateCvPdf(locale: Locale): Promise<Uint8Array> {
   pdf.drawText(personalInfo.fullName, headerLeftX, headerTop - 44, "serif", 23.5, COLOR_INK);
   pdf.drawText(personalInfo.roleTitle, headerLeftX, headerTop - 62, "sansBold", 9.4, COLOR_BODY);
 
-  // Right availability & primary clickable Web Portfolio CTA (vertically balanced)
-  const availText = sanitizeWinAnsi(personalInfo.availability.toUpperCase());
-  const availW = measureTextWidth(availText, "monoBold", 6.9);
-  const availBoxW = availW + 14;
-  const availBoxH = 15;
-  const availBoxX = headerRightX - availBoxW;
-  const availBoxY = headerTop - 35;
-  pdf.drawBorderedRect(availBoxX, availBoxY, availBoxW, availBoxH, COLOR_WHITE, COLOR_HAIRLINE, 0.5);
-  pdf.drawText(availText, availBoxX + 7, availBoxY + 5, "monoBold", 6.9, COLOR_INK);
-
+  // Right primary clickable Web Portfolio CTA (vertically centered in header band)
   const ctaLabel = sanitizeWinAnsi(labels.portfolioWebLabel.toUpperCase());
-  const ctaW = measureTextWidth(ctaLabel, "monoBold", 7.2);
-  const ctaBoxW = ctaW + 16;
-  const ctaBoxH = 18;
+  const ctaW = measureTextWidth(ctaLabel, "monoBold", 7.3);
+  const ctaBoxW = ctaW + 18;
+  const ctaBoxH = 20;
   const ctaBoxX = headerRightX - ctaBoxW;
-  const ctaBoxY = headerBottom + 14;
+  const ctaBoxY = headerBottom + (headerH - ctaBoxH) / 2;
   pdf.drawRect(ctaBoxX, ctaBoxY, ctaBoxW, ctaBoxH, COLOR_INK);
-  pdf.drawText(ctaLabel, ctaBoxX + 8, ctaBoxY + 6.1, "monoBold", 7.2, COLOR_WHITE);
+  pdf.drawText(ctaLabel, ctaBoxX + 9, ctaBoxY + 7.1, "monoBold", 7.3, COLOR_WHITE);
   pdf.addBoxUriLink(ctaBoxX, ctaBoxY, ctaBoxW, ctaBoxH, personalInfo.portfolioUrl);
 
   // =========================================================================
@@ -398,13 +389,7 @@ export async function generateCvPdf(locale: Locale): Promise<Uint8Array> {
   const emailW = measureTextWidth(emailText, "sans", 7.8);
   pdf.drawText(emailText, sideX, sideY, "sans", 7.8, COLOR_INK);
   pdf.addUriLink(sideX, sideY, emailW, 7.8, `mailto:${personalInfo.email}`, COLOR_HAIRLINE);
-  sideY -= 13.5;
-
-  const webText = sanitizeWinAnsi(labels.portfolioWebLabel);
-  const webW = measureTextWidth(webText, "sansBold", 8.0);
-  pdf.drawText(webText, sideX, sideY, "sansBold", 8.0, COLOR_INK);
-  pdf.addUriLink(sideX, sideY, webW, 8.0, personalInfo.portfolioUrl, COLOR_ACCENT_BAR);
-  sideY -= 13.5;
+  sideY -= 14;
 
   const drawPairedLinks = (
     first: { label: string; url: string },
