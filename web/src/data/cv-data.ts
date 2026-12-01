@@ -101,6 +101,7 @@ export const personalInfo = {
   linkedinUrl: "https://www.linkedin.com/in/alex-fioquetti-ux-ui/",
   linktreeUrl: "https://linktr.ee/Alekei",
   behanceUrl: "https://www.behance.net/AlexFioquetti",
+  portfolioUrl: "https://alex-fioquetti-uxui.vercel.app/",
   cvPdfUrl: null as string | null,
 };
 

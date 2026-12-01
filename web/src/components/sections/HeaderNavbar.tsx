@@ -62,8 +62,15 @@ export function HeaderNavbar() {
   }, [isMenuOpen]);
 
   useEffect(() => {
-    const offset = isHiddenOnMobile && !isMenuOpen ? "0px" : "56px";
-    document.documentElement.style.setProperty("--mobile-navbar-offset", offset);
+    const syncNavbarOffset = () => {
+      const visibleHeight = window.innerWidth >= 768 ? "72px" : "56px";
+      const offset = isHiddenOnMobile && !isMenuOpen ? "0px" : visibleHeight;
+      document.documentElement.style.setProperty("--mobile-navbar-offset", offset);
+    };
+
+    syncNavbarOffset();
+    window.addEventListener("resize", syncNavbarOffset, { passive: true });
+    return () => window.removeEventListener("resize", syncNavbarOffset);
   }, [isHiddenOnMobile, isMenuOpen]);
 
   useEffect(() => {
@@ -181,7 +188,7 @@ export function HeaderNavbar() {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         scrollTo(href, {
-          offset: -60,
+          offset: window.innerWidth >= 768 ? -76 : -60,
           duration: prefersReducedMotion ? 0 : 0.75,
           immediate: Boolean(prefersReducedMotion),
           force: true,
@@ -194,7 +201,7 @@ export function HeaderNavbar() {
     <>
       <header
         className={`sticky top-0 z-50 w-full transition-all duration-300 will-change-transform ${
-          isHiddenOnMobile && !isMenuOpen ? "-translate-y-full md:translate-y-0" : "translate-y-0"
+          isHiddenOnMobile && !isMenuOpen ? "-translate-y-full lg:translate-y-0" : "translate-y-0"
         } ${
           isScrolled || isMenuOpen
             ? "border-b border-hairline bg-paper/95 backdrop-blur-md"
@@ -236,68 +243,70 @@ export function HeaderNavbar() {
             ))}
           </nav>
 
-          {/* Desktop inline controls */}
-          <div className="hidden items-center gap-2 lg:flex xl:gap-2.5">
+          {/* Tablet quick controls + Desktop inline controls + Hamburger */}
+          <div className="flex items-center gap-2 xl:gap-2.5">
+            <div className="hidden items-center gap-2 md:flex xl:gap-2.5">
+              <button
+                type="button"
+                onClick={toggleLocale}
+                aria-label={copy.switchLanguageAria}
+                className="inline-flex h-8 items-center gap-1 rounded-[2px] border border-hairline px-2.5 font-mono text-[11px] tracking-wider text-muted transition-colors hover:border-ink hover:text-ink"
+              >
+                <span className={locale === "es" ? "font-semibold text-ink" : "text-muted"}>ES</span>
+                <span aria-hidden="true" className="text-hairline">
+                  /
+                </span>
+                <span className={locale === "en" ? "font-semibold text-ink" : "text-muted"}>EN</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={isDark ? copy.switchToLight : copy.switchToDark}
+                title={isDark ? copy.switchToLight : copy.switchToDark}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-hairline text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper"
+              >
+                <EditorialMorphIcon icon={isDark ? Moon : Sun} size={14} strokeWidth={1.65} />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleDownloadCv(false)}
+                disabled={cvStatus === "loading"}
+                aria-busy={cvStatus === "loading"}
+                aria-live="polite"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-hairline px-3 font-mono text-[11px] tracking-wider text-ink transition-all hover:border-ink hover:bg-ink hover:text-paper disabled:cursor-wait disabled:opacity-70"
+              >
+                <EditorialMorphIcon
+                  icon={cvButtonIcon}
+                  size={14}
+                  strokeWidth={1.55}
+                  className={cvStatus === "loading" ? "shrink-0 animate-spin" : "shrink-0"}
+                />
+                <span>{cvButtonLabel}</span>
+              </button>
+
+              <a
+                href={`mailto:${personalInfo.email}`}
+                className="hidden h-8 items-center justify-center gap-1 rounded-[2px] bg-ink px-3.5 font-mono text-[11px] font-medium tracking-wider text-paper transition-opacity duration-150 hover:opacity-85 lg:inline-flex"
+              >
+                <span>{copy.letsTalk}</span>
+                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+              </a>
+            </div>
+
+            {/* Mobile & Tablet hamburger button */}
             <button
               type="button"
-              onClick={toggleLocale}
-              aria-label={copy.switchLanguageAria}
-              className="inline-flex h-8 items-center gap-1 rounded-[2px] border border-hairline px-2.5 font-mono text-[11px] tracking-wider text-muted transition-colors hover:border-ink hover:text-ink"
+              onClick={() => setIsMenuOpen((prev) => !prev)}
+              aria-expanded={isMenuOpen}
+              aria-controls="mobile-nav-drawer"
+              aria-label={isMenuOpen ? copy.closeMenu : copy.openMenu}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-[2px] border border-hairline bg-paper text-ink transition-colors hover:border-ink md:h-8 md:w-8 lg:hidden"
             >
-              <span className={locale === "es" ? "font-semibold text-ink" : "text-muted"}>ES</span>
-              <span aria-hidden="true" className="text-hairline">
-                /
-              </span>
-              <span className={locale === "en" ? "font-semibold text-ink" : "text-muted"}>EN</span>
+              <EditorialMorphIcon icon={isMenuOpen ? X : Menu} size={16} strokeWidth={1.75} />
             </button>
-
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={isDark ? copy.switchToLight : copy.switchToDark}
-              title={isDark ? copy.switchToLight : copy.switchToDark}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-hairline text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper"
-            >
-              <EditorialMorphIcon icon={isDark ? Moon : Sun} size={14} strokeWidth={1.65} />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleDownloadCv(false)}
-              disabled={cvStatus === "loading"}
-              aria-busy={cvStatus === "loading"}
-              aria-live="polite"
-              className="inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-hairline px-3 font-mono text-[11px] tracking-wider text-ink transition-all hover:border-ink hover:bg-ink hover:text-paper disabled:cursor-wait disabled:opacity-70"
-            >
-              <EditorialMorphIcon
-                icon={cvButtonIcon}
-                size={14}
-                strokeWidth={1.55}
-                className={cvStatus === "loading" ? "shrink-0 animate-spin" : "shrink-0"}
-              />
-              <span>{cvButtonLabel}</span>
-            </button>
-
-            <a
-              href={`mailto:${personalInfo.email}`}
-              className="inline-flex h-8 items-center justify-center gap-1 rounded-[2px] bg-ink px-3.5 font-mono text-[11px] font-medium tracking-wider text-paper transition-opacity duration-150 hover:opacity-85"
-            >
-              <span>{copy.letsTalk}</span>
-              <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
-            </a>
           </div>
-
-          {/* Mobile hamburger button */}
-          <button
-            type="button"
-            onClick={() => setIsMenuOpen((prev) => !prev)}
-            aria-expanded={isMenuOpen}
-            aria-controls="mobile-nav-drawer"
-            aria-label={isMenuOpen ? copy.closeMenu : copy.openMenu}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-[2px] border border-hairline bg-paper text-ink transition-colors hover:border-ink lg:hidden"
-          >
-            <EditorialMorphIcon icon={isMenuOpen ? X : Menu} size={16} strokeWidth={1.75} />
-          </button>
         </div>
       </header>
 
@@ -339,7 +348,7 @@ export function HeaderNavbar() {
                 ))}
               </nav>
 
-              <div className="mt-4 grid grid-cols-2 gap-3 border-t border-hairline pt-4">
+              <div className="mt-4 grid grid-cols-2 gap-3 border-t border-hairline pt-4 md:hidden">
                 <button
                   type="button"
                   onClick={toggleTheme}
@@ -391,7 +400,7 @@ export function HeaderNavbar() {
                   disabled={cvStatus === "loading"}
                   aria-busy={cvStatus === "loading"}
                   aria-live="polite"
-                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[2px] border border-hairline bg-paper px-4 font-mono text-xs tracking-wider text-ink transition-colors hover:border-ink disabled:cursor-wait disabled:opacity-70"
+                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[2px] border border-hairline bg-paper px-4 font-mono text-xs tracking-wider text-ink transition-colors hover:border-ink disabled:cursor-wait disabled:opacity-70 md:hidden"
                 >
                   <EditorialMorphIcon
                     icon={cvButtonIcon}

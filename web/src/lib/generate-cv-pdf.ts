@@ -32,6 +32,7 @@ interface PdfLabels {
   portfolioPrefix: string;
   viewBehance: string;
   stackPrefix: string;
+  portfolioWebLabel: string;
   footerNote: string;
   projectSummaries: Record<string, { title: string; meta: string; description: string }>;
   experienceSummaries: Record<string, string>;
@@ -61,6 +62,7 @@ const PDF_LABELS: Record<Locale, PdfLabels> = {
     portfolioPrefix: "Portfolio destacado — Bodega Tierras Altas:",
     viewBehance: "Ver caso en Behance",
     stackPrefix: "Stack:",
+    portfolioWebLabel: "Portfolio Web",
     footerNote: "Portfolio interactivo completo y galerías en alta resolución:",
     projectSummaries: {
       advanta: {
@@ -119,6 +121,7 @@ const PDF_LABELS: Record<Locale, PdfLabels> = {
     portfolioPrefix: "Featured Portfolio — Bodega Tierras Altas:",
     viewBehance: "View case on Behance",
     stackPrefix: "Stack:",
+    portfolioWebLabel: "Web Portfolio",
     footerNote: "Full interactive portfolio & high-resolution case galleries:",
     projectSummaries: {
       advanta: {
@@ -253,6 +256,7 @@ export async function generateCvPdf(locale: Locale): Promise<Uint8Array> {
   y -= 16;
   const contactItems = [
     { label: personalInfo.email, url: `mailto:${personalInfo.email}` },
+    { label: labels.portfolioWebLabel, url: personalInfo.portfolioUrl },
     { label: "LinkedIn", url: personalInfo.linkedinUrl },
     { label: "Behance", url: personalInfo.behanceUrl },
     { label: "WhatsApp", url: personalInfo.whatsappUrl },
@@ -485,11 +489,11 @@ export async function generateCvPdf(locale: Locale): Promise<Uint8Array> {
   const noteText = sanitizeWinAnsi(labels.footerNote);
   pdf.drawText(noteText, MARGIN_X, footerY, "sans", 7.3, COLOR_MUTED);
   const noteW = measureTextWidth(noteText, "sans", 7.3);
-  const linkLabel = "linktr.ee/Alekei";
+  const linkLabel = sanitizeWinAnsi(labels.portfolioWebLabel);
   const linkX = MARGIN_X + noteW + 5;
   const linkW = measureTextWidth(linkLabel, "sansBold", 7.3);
   pdf.drawText(linkLabel, linkX, footerY, "sansBold", 7.3, COLOR_INK);
-  pdf.addUriLink(linkX, footerY, linkW, 7.3, personalInfo.linktreeUrl, COLOR_HAIRLINE);
+  pdf.addUriLink(linkX, footerY, linkW, 7.3, personalInfo.portfolioUrl, COLOR_HAIRLINE);
 
   const pageNumText = "A4 · 1 / 1";
   const pageNumW = measureTextWidth(pageNumText, "sans", 7.3);

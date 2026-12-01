@@ -86,12 +86,12 @@ function StickyProjectCard({
       const card = cardRef.current;
       if (!sentinel || !card) return;
 
-      const isMdUp = window.innerWidth >= 768;
+      const isLgUp = window.innerWidth >= 1024;
       const mobileOffset =
         parseFloat(
           window.getComputedStyle(document.documentElement).getPropertyValue("--mobile-navbar-offset")
         ) || 0;
-      const stickyTop = isMdUp ? 72 : mobileOffset;
+      const stickyTop = isLgUp ? 72 : mobileOffset;
 
       const sentinelTop = sentinel.getBoundingClientRect().top;
       const cardBottom = card.getBoundingClientRect().bottom;
@@ -173,8 +173,9 @@ function StickyProjectCard({
         chipsRowEl.getBoundingClientRect().bottom + window.scrollY + paddingBottom;
 
       const hasNextProject = index < total - 1;
-      const nextTopOffset = isDesktop ? 84 + (index + 1) * 12 : 68;
-      const currentTopOffset = isDesktop ? baseTop : 68;
+      const nonDesktopTopOffset = window.innerWidth >= 768 ? 80 : 68;
+      const nextTopOffset = isDesktop ? 84 + (index + 1) * 12 : nonDesktopTopOffset;
+      const currentTopOffset = isDesktop ? baseTop : nonDesktopTopOffset;
 
       const targetY = hasNextProject
         ? Math.max(0, collapsedCardBottom + rowGap - nextTopOffset)
@@ -289,7 +290,7 @@ function StickyProjectCard({
         <div ref={stickySentinelRef} aria-hidden="true" className="h-0 w-full" />
 
         {isOpen && (
-          <div className="pointer-events-none sticky top-[var(--mobile-navbar-offset,56px)] z-30 -mx-3.5 h-0 overflow-visible transition-[top] duration-300 sm:-mx-7 md:top-[72px]">
+          <div className="pointer-events-none sticky top-[var(--mobile-navbar-offset,56px)] z-30 -mx-3.5 h-0 overflow-visible transition-[top] duration-300 sm:-mx-7 lg:top-[72px]">
             <div
               aria-hidden={!isStickyBarVisible}
               className={`border-y border-hairline bg-card-stage/95 px-3.5 py-2 backdrop-blur-md transition-opacity duration-200 sm:px-7 sm:py-2.5 ${
@@ -325,8 +326,8 @@ function StickyProjectCard({
         className="overflow-hidden"
       >
         <div className="pt-4 sm:pt-6">
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-8">
-            <div className="space-y-4 sm:space-y-6 lg:col-span-7">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-12 md:gap-6 lg:gap-8">
+            <div className="space-y-4 sm:space-y-6 md:col-span-7">
               <div>
                 <h4 className="font-serif text-[19px] leading-snug font-medium tracking-[-0.01em] text-ink sm:text-[22px]">
                   {copy.challengeHeading}
@@ -353,7 +354,7 @@ function StickyProjectCard({
               </div>
             </div>
 
-            <div className="space-y-4 border-t border-hairline pt-4 sm:space-y-6 sm:pt-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+            <div className="space-y-4 border-t border-hairline pt-4 sm:space-y-6 sm:pt-6 md:col-span-5 md:border-t-0 md:border-l md:pt-0 md:pl-6 lg:pl-8">
               <div>
                 <h4 className="font-serif text-[19px] leading-snug font-medium tracking-[-0.01em] text-ink sm:text-[22px]">
                   {copy.impactHeading}

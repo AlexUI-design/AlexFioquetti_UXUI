@@ -24,14 +24,14 @@ export function FooterSection() {
       id="contacto"
       className="mx-auto max-w-[1520px] border-t border-hairline px-4 pt-12 pb-8 sm:px-8 sm:pt-24 sm:pb-12"
     >
-      <div className="grid grid-cols-1 items-center gap-8 pb-10 sm:gap-10 sm:pb-16 lg:grid-cols-12 lg:gap-12">
-        <div className="lg:col-span-7">
+      <div className="grid grid-cols-1 items-center gap-8 pb-10 sm:gap-10 sm:pb-16 md:grid-cols-12 md:gap-8 lg:gap-12">
+        <div className="md:col-span-7">
           <span className="font-mono text-xs tracking-wider text-muted">{copy.overline}</span>
 
           <div className="mt-4 sm:mt-6">
             <a
               href={`mailto:${personalInfo.email}`}
-              className="group relative inline-flex items-center gap-2 border-b border-hairline pb-2 font-serif text-[clamp(20px,3.2vw,40px)] font-normal break-all text-ink after:absolute after:right-0 after:-bottom-[1px] after:left-0 after:h-[1.5px] after:origin-left after:scale-x-0 after:bg-ink after:transition-transform after:duration-300 hover:after:scale-x-100 sm:break-normal"
+              className="group relative inline-flex items-center gap-2 border-b border-hairline pb-2 font-serif text-[clamp(19px,2.75vw,40px)] font-normal break-all text-ink after:absolute after:right-0 after:-bottom-[1px] after:left-0 after:h-[1.5px] after:origin-left after:scale-x-0 after:bg-ink after:transition-transform after:duration-300 hover:after:scale-x-100 sm:break-normal"
             >
               <span>{personalInfo.email}</span>
               <ArrowUpRight
@@ -41,7 +41,7 @@ export function FooterSection() {
             </a>
           </div>
 
-          <div className="mt-8 flex flex-wrap gap-5 sm:mt-12 sm:gap-8">
+          <div className="mt-8 flex flex-wrap gap-x-5 gap-y-3 sm:mt-10 md:gap-x-6 lg:mt-12 lg:gap-x-8">
             {socialLinks.map((link) => (
               <a
                 key={link.label}
@@ -61,12 +61,12 @@ export function FooterSection() {
           </div>
         </div>
 
-        <div className="flex items-center justify-center lg:col-span-5 lg:justify-end">
+        <div className="flex items-center justify-center md:col-span-5 md:justify-end">
           <IllosNoLiveVisitors
             loop
             title={copy.illustrationTitle}
             description={copy.illustrationDesc}
-            className="w-full max-w-[340px] sm:max-w-[400px] lg:max-w-[460px]"
+            className="w-full max-w-[340px] sm:max-w-[400px] md:max-w-[340px] lg:max-w-[460px]"
           />
         </div>
       </div>

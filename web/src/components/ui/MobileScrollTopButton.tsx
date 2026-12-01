@@ -107,7 +107,7 @@ export function MobileScrollTopButton() {
         bottom:
           "calc(max(1.25rem, env(safe-area-inset-bottom)) + var(--scroll-top-extra-offset, 0px))",
       }}
-      className={`fixed right-4 z-40 inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-paper/25 bg-ink text-paper shadow-[0_12px_28px_-8px_rgba(23,23,21,0.48)] transition-[transform,opacity,bottom] will-change-transform active:scale-95 md:hidden ${
+      className={`fixed right-4 z-40 inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-paper/25 bg-ink text-paper shadow-[0_12px_28px_-8px_rgba(23,23,21,0.48)] transition-[transform,opacity,bottom] will-change-transform hover:opacity-90 active:scale-95 sm:right-6 lg:right-8 ${
         isVisible
           ? "pointer-events-auto translate-y-0 opacity-100 duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
           : "pointer-events-none translate-y-[calc(100%+1.75rem)] opacity-0 duration-700 ease-out"
