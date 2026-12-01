@@ -4,7 +4,6 @@ export const uiCopy = {
   es: {
     nav: {
       ariaLabel: "Navegación principal",
-      locationAriaLabel: "Ubicación de Mendoza",
       items: [
         { label: "[ 01 TRABAJO ]", mobileLabel: "01 / TRABAJO", href: "#proyectos" },
         { label: "[ 02 CASO ]", mobileLabel: "02 / CASO", href: "#portfolio" },
@@ -93,7 +92,6 @@ export const uiCopy = {
   en: {
     nav: {
       ariaLabel: "Primary navigation",
-      locationAriaLabel: "Mendoza location",
       items: [
         { label: "[ 01 WORK ]", mobileLabel: "01 / WORK", href: "#proyectos" },
         { label: "[ 02 CASE ]", mobileLabel: "02 / CASE", href: "#portfolio" },

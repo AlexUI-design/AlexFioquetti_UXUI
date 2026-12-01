@@ -341,29 +341,24 @@ export async function generateCvPdf(locale: Locale): Promise<Uint8Array> {
   pdf.drawText(personalInfo.fullName, headerLeftX, headerTop - 44, "serif", 23.5, COLOR_INK);
   pdf.drawText(personalInfo.roleTitle, headerLeftX, headerTop - 62, "sansBold", 9.4, COLOR_BODY);
 
-  // Right location, availability & primary clickable Web Portfolio CTA
-  const pdfLocation = personalInfo.locationLabel.replace(/\s*\([^)]*UTC[^)]*\)/gi, "").trim();
-  const locText = sanitizeWinAnsi(pdfLocation.toUpperCase());
-  const locW = measureTextWidth(locText, "mono", 6.9);
-  pdf.drawText(locText, headerRightX - locW, headerTop - 17, "mono", 6.9, COLOR_MUTED);
-
+  // Right availability & primary clickable Web Portfolio CTA (vertically balanced)
   const availText = sanitizeWinAnsi(personalInfo.availability.toUpperCase());
-  const availW = measureTextWidth(availText, "monoBold", 6.8);
-  const availBoxW = availW + 12;
-  const availBoxH = 14;
+  const availW = measureTextWidth(availText, "monoBold", 6.9);
+  const availBoxW = availW + 14;
+  const availBoxH = 15;
   const availBoxX = headerRightX - availBoxW;
-  const availBoxY = headerTop - 39.5;
+  const availBoxY = headerTop - 35;
   pdf.drawBorderedRect(availBoxX, availBoxY, availBoxW, availBoxH, COLOR_WHITE, COLOR_HAIRLINE, 0.5);
-  pdf.drawText(availText, availBoxX + 6, availBoxY + 4.5, "monoBold", 6.8, COLOR_INK);
+  pdf.drawText(availText, availBoxX + 7, availBoxY + 5, "monoBold", 6.9, COLOR_INK);
 
   const ctaLabel = sanitizeWinAnsi(labels.portfolioWebLabel.toUpperCase());
   const ctaW = measureTextWidth(ctaLabel, "monoBold", 7.2);
   const ctaBoxW = ctaW + 16;
-  const ctaBoxH = 17.5;
+  const ctaBoxH = 18;
   const ctaBoxX = headerRightX - ctaBoxW;
-  const ctaBoxY = headerBottom + 11;
+  const ctaBoxY = headerBottom + 14;
   pdf.drawRect(ctaBoxX, ctaBoxY, ctaBoxW, ctaBoxH, COLOR_INK);
-  pdf.drawText(ctaLabel, ctaBoxX + 8, ctaBoxY + 5.9, "monoBold", 7.2, COLOR_WHITE);
+  pdf.drawText(ctaLabel, ctaBoxX + 8, ctaBoxY + 6.1, "monoBold", 7.2, COLOR_WHITE);
   pdf.addBoxUriLink(ctaBoxX, ctaBoxY, ctaBoxW, ctaBoxH, personalInfo.portfolioUrl);
 
   // =========================================================================

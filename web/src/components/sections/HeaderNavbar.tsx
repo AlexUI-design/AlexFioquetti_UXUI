@@ -222,13 +222,6 @@ export function HeaderNavbar() {
                 {personalInfo.roleTitle}
               </span>
             </a>
-
-            <div
-              className="hidden items-center font-mono text-[11px] tracking-wider text-muted tabular-nums 2xl:flex"
-              aria-label={copy.locationAriaLabel}
-            >
-              <span>MENDOZA, AR / 32°53&apos;S 68°51&apos;W</span>
-            </div>
           </div>
 
           <nav aria-label={copy.ariaLabel} className="hidden items-center gap-5 lg:flex">

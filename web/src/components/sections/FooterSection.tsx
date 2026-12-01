@@ -73,7 +73,7 @@ export function FooterSection() {
 
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-hairline pt-6 font-mono text-xs tracking-wider text-muted">
         <span>
-          © {currentYear} {personalInfo.fullName} · MENDOZA, AR
+          © {currentYear} {personalInfo.fullName}
         </span>
         <span>{personalInfo.roleTitle}</span>
       </div>
