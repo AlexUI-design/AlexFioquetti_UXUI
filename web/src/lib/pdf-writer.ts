@@ -1,11 +1,18 @@
 /**
  * Zero-dependency, ISO 32000-1 compliant PDF 1.4 vector writer.
- * Uses PDF Standard 14 Type1 fonts (Helvetica, Helvetica-Bold, Times-Roman)
- * with WinAnsiEncoding for crisp selectable ATS text, full Spanish accents,
- * vector hairlines, and clickable URI link annotations.
+ * Uses PDF Standard 14 Type1 fonts (Helvetica, Helvetica-Bold, Times-Roman,
+ * Times-Bold, Courier, Courier-Bold) with WinAnsiEncoding for crisp selectable
+ * ATS text, full Spanish accents, editorial surfaces, vector hairlines, and
+ * clickable URI link annotations.
  */
 
-export type PdfFontKey = "sans" | "sansBold" | "serif";
+export type PdfFontKey =
+  | "sans"
+  | "sansBold"
+  | "serif"
+  | "serifBold"
+  | "mono"
+  | "monoBold";
 
 export interface PdfColor {
   r: number;
@@ -30,6 +37,9 @@ const FONT_RESOURCE: Record<PdfFontKey, string> = {
   sans: "/F1",
   sansBold: "/F2",
   serif: "/F3",
+  serifBold: "/F4",
+  mono: "/F5",
+  monoBold: "/F6",
 };
 
 // Official Adobe Standard 14 AFM glyph widths (1/1000 em) for ASCII 32..126
@@ -60,10 +70,24 @@ const TIMES_ROMAN_ASCII: number[] = [
   500, 500, 333, 389, 278, 500, 500, 722, 500, 500, 444, 480, 200, 480, 541,
 ];
 
+const TIMES_BOLD_ASCII: number[] = [
+  250, 333, 555, 500, 500, 1000, 833, 278, 333, 333, 500, 570, 250, 333, 250, 278,
+  500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 333, 333, 570, 570, 570, 500,
+  930, 722, 667, 722, 722, 667, 611, 778, 778, 389, 500, 778, 667, 944, 722, 778,
+  611, 778, 722, 556, 667, 722, 722, 1000, 722, 722, 667, 333, 278, 333, 581, 500,
+  333, 500, 556, 444, 556, 444, 333, 500, 556, 278, 333, 556, 278, 833, 556, 500,
+  556, 556, 444, 389, 333, 556, 500, 722, 500, 500, 444, 394, 220, 394, 520,
+];
+
+const COURIER_ASCII: number[] = Array(95).fill(600);
+
 const ASCII_TABLES: Record<PdfFontKey, number[]> = {
   sans: HELVETICA_ASCII,
   sansBold: HELVETICA_BOLD_ASCII,
   serif: TIMES_ROMAN_ASCII,
+  serifBold: TIMES_BOLD_ASCII,
+  mono: COURIER_ASCII,
+  monoBold: COURIER_ASCII,
 };
 
 // Map accented Latin-1 characters to their base ASCII char for exact AFM width lookup
@@ -90,6 +114,9 @@ const SPECIAL_WIDTHS: Record<PdfFontKey, Record<string, number>> = {
   sans: { "·": 278, "•": 350, "–": 556, "—": 1000, "¡": 333, "¿": 611, "°": 400, "©": 737 },
   sansBold: { "·": 278, "•": 350, "–": 556, "—": 1000, "¡": 333, "¿": 611, "°": 400, "©": 737 },
   serif: { "·": 250, "•": 350, "–": 500, "—": 1000, "¡": 333, "¿": 444, "°": 400, "©": 760 },
+  serifBold: { "·": 250, "•": 350, "–": 500, "—": 1000, "¡": 333, "¿": 500, "°": 400, "©": 747 },
+  mono: { "·": 600, "•": 600, "–": 600, "—": 600, "¡": 600, "¿": 600, "°": 600, "©": 600 },
+  monoBold: { "·": 600, "•": 600, "–": 600, "—": 600, "¡": 600, "¿": 600, "°": 600, "©": 600 },
 };
 
 const WINANSI_SPECIAL_CODES: Record<number, number> = {
@@ -167,7 +194,7 @@ export function measureTextWidth(text: string, font: PdfFontKey, fontSize: numbe
       const baseCode = ACCENT_BASE[ch].charCodeAt(0);
       units += table[baseCode - 32];
     } else {
-      units += 556;
+      units += font === "mono" || font === "monoBold" ? 600 : 556;
     }
   }
 
@@ -188,6 +215,20 @@ export class SinglePagePdfWriter {
   drawRect(x: number, y: number, w: number, h: number, color: PdfColor): void {
     this.ops.push(
       `q ${fmt(color.r)} ${fmt(color.g)} ${fmt(color.b)} rg ${fmt(x)} ${fmt(y)} ${fmt(w)} ${fmt(h)} re f Q`
+    );
+  }
+
+  drawBorderedRect(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    fillColor: PdfColor,
+    strokeColor: PdfColor,
+    lineWidth = 0.5
+  ): void {
+    this.ops.push(
+      `q ${fmt(fillColor.r)} ${fmt(fillColor.g)} ${fmt(fillColor.b)} rg ${fmt(strokeColor.r)} ${fmt(strokeColor.g)} ${fmt(strokeColor.b)} RG ${fmt(lineWidth)} w ${fmt(x)} ${fmt(y)} ${fmt(w)} ${fmt(h)} re B Q`
     );
   }
 
@@ -235,12 +276,19 @@ export class SinglePagePdfWriter {
     }
   }
 
+  addBoxUriLink(x: number, y: number, width: number, height: number, url: string): void {
+    this.links.push({
+      rect: [x, y, x + width, y + height],
+      url,
+    });
+  }
+
   save(metadata: PdfMetadata): Uint8Array {
     const contentStream = `${this.ops.join("\n")}\n`;
     const encoder = new TextEncoder();
     const contentBytesLength = encoder.encode(contentStream).byteLength;
 
-    const firstAnnotObjNum = 9;
+    const firstAnnotObjNum = 12;
     const annotRefs = this.links.map((_, idx) => `${firstAnnotObjNum + idx} 0 R`).join(" ");
     const annotsEntry = annotRefs ? ` /Annots [${annotRefs}]` : "";
 
@@ -250,20 +298,26 @@ export class SinglePagePdfWriter {
       // 2: Pages
       "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
       // 3: Page
-      `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${fmt(this.width)} ${fmt(this.height)}] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R >> >> /Contents 7 0 R${annotsEntry} >>\nendobj\n`,
+      `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${fmt(this.width)} ${fmt(this.height)}] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R /F4 7 0 R /F5 8 0 R /F6 9 0 R >> >> /Contents 10 0 R${annotsEntry} >>\nendobj\n`,
       // 4: Helvetica
       "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n",
       // 5: Helvetica-Bold
       "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n",
       // 6: Times-Roman
       "6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>\nendobj\n",
-      // 7: Page Content Stream
-      `7 0 obj\n<< /Length ${contentBytesLength} >>\nstream\n${contentStream}endstream\nendobj\n`,
-      // 8: Document Info
-      `8 0 obj\n<< /Title ${encodePdfLiteral(metadata.title)} /Author ${encodePdfLiteral(metadata.author)} /Subject ${encodePdfLiteral(metadata.subject)} /Keywords ${encodePdfLiteral(metadata.keywords.join(", "))} /Creator ${encodePdfLiteral(metadata.creator)} /Producer (Editorial PDF 1.4 Writer) >>\nendobj\n`,
+      // 7: Times-Bold
+      "7 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>\nendobj\n",
+      // 8: Courier
+      "8 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>\nendobj\n",
+      // 9: Courier-Bold
+      "9 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>\nendobj\n",
+      // 10: Page Content Stream
+      `10 0 obj\n<< /Length ${contentBytesLength} >>\nstream\n${contentStream}endstream\nendobj\n`,
+      // 11: Document Info
+      `11 0 obj\n<< /Title ${encodePdfLiteral(metadata.title)} /Author ${encodePdfLiteral(metadata.author)} /Subject ${encodePdfLiteral(metadata.subject)} /Keywords ${encodePdfLiteral(metadata.keywords.join(", "))} /Creator ${encodePdfLiteral(metadata.creator)} /Producer (Editorial PDF 1.4 Writer) >>\nendobj\n`,
     ];
 
-    // 9+: URI Link Annotations
+    // 12+: URI Link Annotations
     this.links.forEach((link, idx) => {
       const objNum = firstAnnotObjNum + idx;
       const [x1, y1, x2, y2] = link.rect;
@@ -308,7 +362,7 @@ export class SinglePagePdfWriter {
     pushAscii(xref);
 
     pushAscii(
-      `trailer\n<< /Size ${totalObjects} /Root 1 0 R /Info 8 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`
+      `trailer\n<< /Size ${totalObjects} /Root 1 0 R /Info 11 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`
     );
 
     const output = new Uint8Array(currentOffset);

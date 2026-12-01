@@ -10,32 +10,54 @@ import {
 
 const A4_WIDTH = 595.28;
 const A4_HEIGHT = 841.89;
-const MARGIN_X = 36;
+const MARGIN_X = 30;
 const CONTENT_WIDTH = A4_WIDTH - MARGIN_X * 2;
 
+// Exact monochrome editorial palette matching the web portfolio
 const COLOR_WHITE: PdfColor = { r: 1, g: 1, b: 1 };
+const COLOR_PAPER: PdfColor = { r: 0.961, g: 0.957, b: 0.933 }; // #F5F4EE
 const COLOR_INK: PdfColor = { r: 0.09, g: 0.09, b: 0.082 }; // #171715
 const COLOR_BODY: PdfColor = { r: 0.18, g: 0.184, b: 0.169 }; // #2E2F2B
-const COLOR_MUTED: PdfColor = { r: 0.337, g: 0.341, b: 0.314 }; // #565750
-const COLOR_HAIRLINE: PdfColor = { r: 0.82, g: 0.824, b: 0.79 }; // #D1D2C9
-const COLOR_ACCENT_RULE: PdfColor = { r: 0.16, g: 0.165, b: 0.15 }; // #292A26
+const COLOR_MUTED: PdfColor = { r: 0.345, g: 0.349, b: 0.322 }; // #585952
+const COLOR_HAIRLINE: PdfColor = { r: 0.831, g: 0.835, b: 0.8 }; // #D4D5CC
+const COLOR_ACCENT_BAR: PdfColor = { r: 0.22, g: 0.224, b: 0.204 }; // #383934
+
+interface StructuredProjectCopy {
+  title: string;
+  meta: string;
+  bullets: [string, string];
+  stack: string;
+}
+
+interface StructuredExperienceCopy {
+  bullets: [string, string];
+  tags: string;
+}
 
 interface PdfLabels {
   docTitle: string;
   docSubject: string;
   docKeywords: string[];
-  sectionProfile: string;
-  sectionProjects: string;
-  sectionExperience: string;
-  sectionEducation: string;
-  sectionStack: string;
-  portfolioPrefix: string;
+  headerOverline: string;
+  portfolioWebLabel: string;
+  sidebarContact: string;
+  sidebarProfile: string;
+  sidebarEducation: string;
+  sidebarStack: string;
+  mainProjectsIndex: string;
+  mainProjectsTitle: string;
+  mainExperienceIndex: string;
+  mainExperienceTitle: string;
+  profileBio: string;
+  profileFocuses: string[];
+  portfolioCalloutTitle: string;
+  portfolioCalloutDesc: string;
   viewBehance: string;
   stackPrefix: string;
-  portfolioWebLabel: string;
   footerNote: string;
-  projectSummaries: Record<string, { title: string; meta: string; description: string }>;
-  experienceSummaries: Record<string, string>;
+  projects: Record<string, StructuredProjectCopy>;
+  experience: Record<string, StructuredExperienceCopy>;
+  uncuyoFocus: string;
   coderhouseShortItems: string[];
 }
 
@@ -54,49 +76,87 @@ const PDF_LABELS: Record<Locale, PdfLabels> = {
       "Scrum",
       "Product Design",
     ],
-    sectionProfile: "01 / PERFIL PROFESIONAL",
-    sectionProjects: "02 / PROYECTOS CLAVE EN PRODUCCIÓN",
-    sectionExperience: "03 / EXPERIENCIA PROFESIONAL",
-    sectionEducation: "04 / FORMACIÓN",
-    sectionStack: "05 / STACK & HERRAMIENTAS",
-    portfolioPrefix: "Portfolio destacado — Bodega Tierras Altas:",
-    viewBehance: "Ver caso en Behance",
-    stackPrefix: "Stack:",
+    headerOverline: "CURRICULUM VITAE · UX/UI & PRODUCTO DIGITAL",
     portfolioWebLabel: "Portfolio Web",
-    footerNote: "Portfolio interactivo completo y galerías en alta resolución:",
-    projectSummaries: {
+    sidebarContact: "01 / CONTACTO",
+    sidebarProfile: "02 / PERFIL",
+    sidebarEducation: "03 / FORMACIÓN",
+    sidebarStack: "04 / STACK & IA",
+    mainProjectsIndex: "01",
+    mainProjectsTitle: "Proyectos Clave en Producción",
+    mainExperienceIndex: "02",
+    mainExperienceTitle: "Experiencia Profesional",
+    profileBio:
+      "Diseñador UX/UI graduado en Diseño Industrial (UNCuyo). Lidero el diseño de producto end-to-end en squads ágiles: desde discovery e investigación hasta sistemas de diseño escalables.",
+    profileFocuses: [
+      "Atomic Design & Design Systems en Figma",
+      "Ecosistemas multiproducto y consolas ABM",
+      "UX Research & UX Writing conversacional",
+      "Metodologías ágiles Scrum en Core Pods",
+    ],
+    portfolioCalloutTitle: "Bodega Tierras Altas",
+    portfolioCalloutDesc: "Rediseño web editorial, narrativa de marca y flujo de reservas.",
+    viewBehance: "Ver en Behance",
+    stackPrefix: "STACK:",
+    footerNote: "Portfolio interactivo completo y galerías:",
+    projects: {
       advanta: {
-        title: "Advanta — Ecosistema Digital Multiproducto (Club Loyalty, Biblioteca y Bot)",
-        meta: "Flock IT · MVP 2 (1 Año) · Core Pod",
-        description:
-          "Lideré el diseño UX/UI como único diseñador en un Core Pod (5 personas, Scrum). Goberné el Design System Atomic Design en Figma para 5 productos: Club de Fidelización, Backoffice ABM, Biblioteca por roles y Chatbot.",
+        title: "Advanta — Ecosistema Digital Multiproducto",
+        meta: "FLOCK IT · MVP 2 (1 AÑO) · CORE POD",
+        bullets: [
+          "Lideré el diseño UX/UI como único diseñador en un Core Pod de 5 personas bajo Scrum, cubriendo 5 productos conectados.",
+          "Goberné el Design System Atomic Design en Figma para Club de Fidelización, Backoffice ABM, Biblioteca por roles y Chatbot.",
+        ],
+        stack: "Figma · Atomic Design · Design Systems · ABM · Chatbot",
       },
       syngenta: {
-        title: "Syngenta — Informes Interactivos por Zonas & Relevamiento en Campo",
-        meta: "Flock IT · Web & Mobile Nativo",
-        description:
-          "Conduje entrevistas con técnicos y discovery junto a PM. Estructuré paneles analíticos con mapa satelital zonificado, KPIs de siembra/malezas y una app móvil por pestañas con fotos y audios georreferenciados.",
+        title: "Syngenta — Informes Zonificados & App en Campo",
+        meta: "FLOCK IT · WEB & MOBILE NATIVO",
+        bullets: [
+          "Conduje entrevistas con técnicos y discovery junto a PM para ordenar KPIs críticos de siembra y malezas.",
+          "Estructuré paneles analíticos con mapa satelital por zonas y app móvil nativa para fotos y audios georreferenciados.",
+        ],
+        stack: "Figma · UX Research · Data Viz · Mobile Nativo",
       },
       scalter: {
-        title: "Scalter — Portal B2B de Pedidos, Validación CUIT y Bot de WhatsApp",
-        meta: "Flock IT · Web Responsive & Bot",
-        description:
-          "Diseñé el portal comercial B2B con validación por CUIT, tabla técnica responsive, alertas preventivas de stock y el flujo conversacional en WhatsApp con derivación al Asistente Web en pedidos de +3 ítems.",
+        title: "Scalter — Portal B2B & Bot de WhatsApp",
+        meta: "FLOCK IT · WEB RESPONSIVE & BOT",
+        bullets: [
+          "Diseñé el portal comercial B2B con validación por CUIT, tabla técnica responsive y alertas preventivas de stock.",
+          "Creé el flujo conversacional en WhatsApp que deriva pedidos de +3 ítems al Asistente Web sin fricción.",
+        ],
+        stack: "Figma · UX Writing · B2B Portal · WhatsApp Bot",
       },
     },
-    experienceSummaries: {
-      "flock-it":
-        "Lidero el diseño de producto end-to-end en Core Pods multidisciplinarios (FE, BE, QA, PM). Co-creo junto a Product Management, participo en estimaciones en Jira, Scrum, Design Systems en Figma y discovery con clientes.",
-      freelance:
-        "Desarrollé productos físicos, mobiliario custom a medida, modelado CAD 3D paramétrico e identidad visual (logotipos, manuales de marca y piezas digitales e impresas) para clientes particulares e instituciones.",
-      "casino-arena":
-        "Durante más de una década atendí cara a cara en escenarios de alta presión. Gestioné arqueos de valores con cero margen de error, lideré turnos operativos, resolví conflictos en vivo y fidelicé clientes VIP.",
+    experience: {
+      "flock-it": {
+        bullets: [
+          "Lidero el diseño end-to-end en Core Pods multidisciplinarios (FE, BE, QA y PM) para plataformas corporativas en producción.",
+          "Co-creo junto a Product Management en discovery directo con clientes, estimaciones en Jira y Design Systems en Figma.",
+        ],
+        tags: "Scrum · Jira · Discovery · Design Systems · Core Pods",
+      },
+      freelance: {
+        bullets: [
+          "Desarrollé productos físicos, mobiliario a medida y modelado CAD 3D paramétrico listo para fabricación.",
+          "Construí sistemas de identidad visual, logotipos y piezas digitales e impresas para marcas e instituciones.",
+        ],
+        tags: "Diseño Industrial · CAD 3D · Branding · Prototipado",
+      },
+      "casino-arena": {
+        bullets: [
+          "Durante 10 años atendí cara a cara en entornos de alta exigencia, resolviendo conflictos en vivo y fidelizando clientes VIP.",
+          "Lideré turnos operativos y gestioné arqueos de valores con cero margen de error bajo presión constante.",
+        ],
+        tags: "Liderazgo Operativo · Empatía · Gestión bajo Presión",
+      },
     },
+    uncuyoFocus: "Metodología proyectual, ergonomía y diseño centrado en personas.",
     coderhouseShortItems: [
-      "UX/UI Avanzado — Design Systems, Variables, Handoff",
-      "UX/UI — Ciclo completo de producto, Flows, Figma",
-      "UX Writing — Microcopy, Tone & Voice, Bots",
-      "UX Research — Entrevistas, Discovery, Triangulación",
+      "UX/UI Avanzado — Design Systems y Handoff",
+      "UX/UI — Ciclo de producto, Flows y Figma",
+      "UX Writing — Microcopy, Voz y Bots",
+      "UX Research — Entrevistas y Discovery",
     ],
   },
   en: {
@@ -113,49 +173,87 @@ const PDF_LABELS: Record<Locale, PdfLabels> = {
       "Scrum",
       "Product Design",
     ],
-    sectionProfile: "01 / PROFESSIONAL PROFILE",
-    sectionProjects: "02 / KEY PRODUCTION PROJECTS",
-    sectionExperience: "03 / PROFESSIONAL EXPERIENCE",
-    sectionEducation: "04 / EDUCATION",
-    sectionStack: "05 / STACK & TOOLS",
-    portfolioPrefix: "Featured Portfolio — Bodega Tierras Altas:",
-    viewBehance: "View case on Behance",
-    stackPrefix: "Stack:",
+    headerOverline: "RESUME · UX/UI & DIGITAL PRODUCT DESIGN",
     portfolioWebLabel: "Web Portfolio",
-    footerNote: "Full interactive portfolio & high-resolution case galleries:",
-    projectSummaries: {
+    sidebarContact: "01 / CONTACT",
+    sidebarProfile: "02 / PROFILE",
+    sidebarEducation: "03 / EDUCATION",
+    sidebarStack: "04 / STACK & AI",
+    mainProjectsIndex: "01",
+    mainProjectsTitle: "Key Production Projects",
+    mainExperienceIndex: "02",
+    mainExperienceTitle: "Professional Experience",
+    profileBio:
+      "UX/UI Designer holding a degree in Industrial Design (UNCuyo). I lead end-to-end product design in agile squads—from client discovery and user research to scalable design systems.",
+    profileFocuses: [
+      "Atomic Design & Design Systems in Figma",
+      "Multi-product ecosystems & CRUD consoles",
+      "UX Research & Conversational UX Writing",
+      "Agile Scrum workflows in Core Pods",
+    ],
+    portfolioCalloutTitle: "Bodega Tierras Altas",
+    portfolioCalloutDesc: "Editorial web redesign, brand storytelling, and tasting booking flow.",
+    viewBehance: "View on Behance",
+    stackPrefix: "STACK:",
+    footerNote: "Full interactive portfolio & case galleries:",
+    projects: {
       advanta: {
-        title: "Advanta — Multi-Product Digital Ecosystem (Loyalty Club, Library & Bot)",
-        meta: "Flock IT · MVP 2 (1 Yr) · Core Pod",
-        description:
-          "Led UX/UI design as the sole designer in a 5-person Scrum Core Pod. Governed the Atomic Design System in Figma across 5 connected products: Loyalty Club, Admin CRUD Backoffice, role-based Library, and Chatbot.",
+        title: "Advanta — Multi-Product Digital Ecosystem",
+        meta: "FLOCK IT · MVP 2 (1 YR) · CORE POD",
+        bullets: [
+          "Led UX/UI design as the sole designer in a 5-person Scrum Core Pod across 5 connected digital products.",
+          "Governed the Atomic Design System in Figma for Loyalty Club, Admin CRUD Backoffice, role-based Library, and Chatbot.",
+        ],
+        stack: "Figma · Atomic Design · Design Systems · CRUD · Chatbot",
       },
       syngenta: {
-        title: "Syngenta — Zone-Based Interactive Reports & Multimodal Field Scouting",
-        meta: "Flock IT · Web & Native Mobile",
-        description:
-          "Conducted user interviews and PM-paired discovery. Architected analytics dashboards with zoned satellite maps, planting/weed KPIs, and a tabbed mobile experience for geotagged photos and voice notes.",
+        title: "Syngenta — Zoned Reports & Field Scouting App",
+        meta: "FLOCK IT · WEB & NATIVE MOBILE",
+        bullets: [
+          "Conducted field technician interviews and PM-paired discovery to prioritize planting and weed KPIs.",
+          "Architected zoned satellite analytics dashboards and a tabbed native mobile app for geotagged photos and voice notes.",
+        ],
+        stack: "Figma · UX Research · Data Viz · Native Mobile",
       },
       scalter: {
-        title: "Scalter — B2B Ordering Portal, Tax ID Validation & WhatsApp Bot",
-        meta: "Flock IT · Responsive Web & Bot",
-        description:
-          "Designed a self-service B2B portal with verified Tax ID access, responsive technical ordering table, preventive stock alerts, and a WhatsApp Bot routing 3+ item orders smoothly into the Web Assistant.",
+        title: "Scalter — B2B Ordering Portal & WhatsApp Bot",
+        meta: "FLOCK IT · RESPONSIVE WEB & BOT",
+        bullets: [
+          "Designed a self-service B2B portal with verified Tax ID access, responsive ordering table, and preventive stock alerts.",
+          "Crafted the WhatsApp conversational flow routing 3+ item orders smoothly into the Web Assistant.",
+        ],
+        stack: "Figma · UX Writing · B2B Portal · WhatsApp Bot",
       },
     },
-    experienceSummaries: {
-      "flock-it":
-        "Lead end-to-end product design across multidisciplinary Core Pods (FE, BE, QA, PM). Partner with Product Management on Jira estimations, Scrum rituals, Figma Design Systems, and direct client discovery.",
-      freelance:
-        "Developed physical products, bespoke custom furniture, parametric 3D CAD models, and visual identity systems (logos, brand guidelines, digital/print collateral) for private clients and institutions.",
-      "casino-arena":
-        "Engaged face-to-face with guests in high-pressure environments for over a decade. Managed zero-error cash reconciliation, led shift operations, resolved real-time conflicts, and drove VIP retention.",
+    experience: {
+      "flock-it": {
+        bullets: [
+          "Lead end-to-end product design in multidisciplinary Core Pods (FE, BE, QA, PM) for production enterprise platforms.",
+          "Partner with Product Management on client discovery, Jira estimations, Scrum rituals, and Figma Design Systems.",
+        ],
+        tags: "Scrum · Jira · Discovery · Design Systems · Core Pods",
+      },
+      freelance: {
+        bullets: [
+          "Developed physical products, bespoke furniture, and parametric 3D CAD models engineered for fabrication.",
+          "Built visual identity systems, logos, and digital/print collateral for private clients and institutions.",
+        ],
+        tags: "Industrial Design · 3D CAD · Branding · Prototyping",
+      },
+      "casino-arena": {
+        bullets: [
+          "Delivered face-to-face service for 10 years in high-pressure venues, resolving live conflicts and driving VIP retention.",
+          "Led shift operations and managed zero-error cash reconciliation under strict time constraints.",
+        ],
+        tags: "Shift Leadership · Empathy · High-Pressure Ops",
+      },
     },
+    uncuyoFocus: "Design methodology, ergonomics, and human-centered problem solving.",
     coderhouseShortItems: [
-      "Advanced UX/UI — Design Systems, Variables, Handoff",
-      "UX/UI Design — Product Cycle, User Flows, Figma",
-      "UX Writing — Microcopy, Tone & Voice, Bots",
-      "UX Research — Interviews, Discovery, Triangulation",
+      "Advanced UX/UI — Design Systems & Handoff",
+      "UX/UI Design — Product Cycle, Flows & Figma",
+      "UX Writing — Microcopy, Voice & Bots",
+      "UX Research — Interviews & Discovery",
     ],
   },
 };
@@ -170,13 +268,15 @@ function wrapText(
   const clean = sanitizeWinAnsi(text);
   if (!clean) return [];
 
+  // Slight 3% safety margin prevents edge-touching across minor PDF viewer font substitutions
+  const safeMaxWidth = maxWidth * 0.97;
   const words = clean.split(" ");
   const lines: string[] = [];
   let current = "";
 
   for (const word of words) {
     const candidate = current ? `${current} ${word}` : word;
-    if (measureTextWidth(candidate, font, fontSize) <= maxWidth) {
+    if (measureTextWidth(candidate, font, fontSize) <= safeMaxWidth) {
       current = candidate;
     } else {
       if (current) {
@@ -195,7 +295,7 @@ function wrapText(
     let lastLine = clipped[maxLines - 1];
     while (
       lastLine.length > 4 &&
-      measureTextWidth(`${lastLine}...`, font, fontSize) > maxWidth
+      measureTextWidth(`${lastLine}...`, font, fontSize) > safeMaxWidth
     ) {
       lastLine = lastLine.slice(0, -1).trimEnd();
     }
@@ -209,7 +309,6 @@ function wrapText(
 export async function generateCvPdf(locale: Locale): Promise<Uint8Array> {
   const {
     personalInfo,
-    heroData,
     stickyProjects,
     portfolioCases,
     experienceList,
@@ -220,284 +319,391 @@ export async function generateCvPdf(locale: Locale): Promise<Uint8Array> {
 
   const pdf = new SinglePagePdfWriter(A4_WIDTH, A4_HEIGHT);
 
-  // Crisp pure white A4 background for printing & ATS readability
+  // Clean pure white A4 canvas for printing & ATS parsing
   pdf.drawRect(0, 0, A4_WIDTH, A4_HEIGHT, COLOR_WHITE);
 
-  const drawSectionHeader = (title: string, x: number, y: number, width: number): number => {
-    const cleanTitle = sanitizeWinAnsi(title);
-    pdf.drawText(cleanTitle, x, y, "sansBold", 7.5, COLOR_MUTED);
-    const textW = measureTextWidth(cleanTitle, "sansBold", 7.5);
-    const lineStartX = x + textW + 8;
-    if (lineStartX < x + width) {
-      pdf.drawLine(lineStartX, y + 2.5, x + width, y + 2.5, 0.55, COLOR_HAIRLINE);
-    }
-    return y - 14.5;
-  };
-
-  let y = A4_HEIGHT - 44;
-
   // =========================================================================
-  // HEADER BLOCK (Name, Role, Location, Clickable Contact Bar)
+  // TOP EDITORIAL HEADER BAND (Warm Paper Surface + Crisp Top Ink Rule)
   // =========================================================================
-  pdf.drawText(personalInfo.fullName, MARGIN_X, y, "serif", 25, COLOR_INK);
+  const headerTop = A4_HEIGHT - 28; // 813.89
+  const headerH = 78;
+  const headerBottom = headerTop - headerH; // 735.89
 
+  pdf.drawBorderedRect(MARGIN_X, headerBottom, CONTENT_WIDTH, headerH, COLOR_PAPER, COLOR_HAIRLINE, 0.55);
+  pdf.drawRect(MARGIN_X, headerTop - 2.4, CONTENT_WIDTH, 2.4, COLOR_INK);
+
+  const headerPadX = 15;
+  const headerLeftX = MARGIN_X + headerPadX;
+  const headerRightX = MARGIN_X + CONTENT_WIDTH - headerPadX;
+
+  // Left identity block
+  pdf.drawText(labels.headerOverline, headerLeftX, headerTop - 17, "mono", 6.8, COLOR_MUTED);
+  pdf.drawText(personalInfo.fullName, headerLeftX, headerTop - 44, "serif", 23.5, COLOR_INK);
+  pdf.drawText(personalInfo.roleTitle, headerLeftX, headerTop - 62, "sansBold", 9.4, COLOR_BODY);
+
+  // Right location, availability & primary clickable Web Portfolio CTA
   const pdfLocation = personalInfo.locationLabel.replace(/\s*\([^)]*UTC[^)]*\)/gi, "").trim();
   const locText = sanitizeWinAnsi(pdfLocation.toUpperCase());
-  const locWidth = measureTextWidth(locText, "sans", 7.6);
-  pdf.drawText(locText, A4_WIDTH - MARGIN_X - locWidth, y + 11, "sans", 7.6, COLOR_MUTED);
+  const locW = measureTextWidth(locText, "mono", 6.9);
+  pdf.drawText(locText, headerRightX - locW, headerTop - 17, "mono", 6.9, COLOR_MUTED);
 
   const availText = sanitizeWinAnsi(personalInfo.availability.toUpperCase());
-  const availWidth = measureTextWidth(availText, "sansBold", 7.4);
-  pdf.drawText(availText, A4_WIDTH - MARGIN_X - availWidth, y - 1, "sansBold", 7.4, COLOR_INK);
+  const availW = measureTextWidth(availText, "monoBold", 6.8);
+  const availBoxW = availW + 12;
+  const availBoxH = 14;
+  const availBoxX = headerRightX - availBoxW;
+  const availBoxY = headerTop - 39.5;
+  pdf.drawBorderedRect(availBoxX, availBoxY, availBoxW, availBoxH, COLOR_WHITE, COLOR_HAIRLINE, 0.5);
+  pdf.drawText(availText, availBoxX + 6, availBoxY + 4.5, "monoBold", 6.8, COLOR_INK);
 
-  y -= 17;
-  pdf.drawText(personalInfo.roleTitle, MARGIN_X, y, "sansBold", 10.4, COLOR_BODY);
+  const ctaLabel = sanitizeWinAnsi(labels.portfolioWebLabel.toUpperCase());
+  const ctaW = measureTextWidth(ctaLabel, "monoBold", 7.2);
+  const ctaBoxW = ctaW + 16;
+  const ctaBoxH = 17.5;
+  const ctaBoxX = headerRightX - ctaBoxW;
+  const ctaBoxY = headerBottom + 11;
+  pdf.drawRect(ctaBoxX, ctaBoxY, ctaBoxW, ctaBoxH, COLOR_INK);
+  pdf.drawText(ctaLabel, ctaBoxX + 8, ctaBoxY + 5.9, "monoBold", 7.2, COLOR_WHITE);
+  pdf.addBoxUriLink(ctaBoxX, ctaBoxY, ctaBoxW, ctaBoxH, personalInfo.portfolioUrl);
 
-  y -= 16;
-  const contactItems = [
-    { label: personalInfo.email, url: `mailto:${personalInfo.email}` },
-    { label: labels.portfolioWebLabel, url: personalInfo.portfolioUrl },
+  // =========================================================================
+  // ASYMMETRIC 2-COLUMN BODY GRID (33.5% Warm-Paper Sidebar / 66.5% White Main)
+  // =========================================================================
+  const bodyTop = headerBottom - 12; // 723.89
+  const bodyBottom = 40;
+  const bodyH = bodyTop - bodyBottom; // 683.89
+
+  const sidebarW = 180;
+  const colGap = 16;
+  const mainX = MARGIN_X + sidebarW + colGap;
+  const mainW = CONTENT_WIDTH - sidebarW - colGap; // 339.28
+
+  // Sidebar continuous warm paper panel
+  pdf.drawBorderedRect(MARGIN_X, bodyBottom, sidebarW, bodyH, COLOR_PAPER, COLOR_HAIRLINE, 0.5);
+
+  const sidePadX = 12;
+  const sideX = MARGIN_X + sidePadX;
+  const sideInnerW = sidebarW - sidePadX * 2; // 156
+
+  const drawSidebarHeader = (title: string, yPos: number): number => {
+    const cleanTitle = sanitizeWinAnsi(title);
+    pdf.drawText(cleanTitle, sideX, yPos, "monoBold", 7.3, COLOR_INK);
+    pdf.drawLine(sideX, yPos - 4.5, sideX + sideInnerW, yPos - 4.5, 0.55, COLOR_HAIRLINE);
+    return yPos - 16.5;
+  };
+
+  let sideY = bodyTop - 17;
+
+  // -------------------------------------------------------------------------
+  // SIDEBAR 01 / CONTACT
+  // -------------------------------------------------------------------------
+  sideY = drawSidebarHeader(labels.sidebarContact, sideY);
+
+  const emailText = sanitizeWinAnsi(personalInfo.email);
+  const emailW = measureTextWidth(emailText, "sans", 7.8);
+  pdf.drawText(emailText, sideX, sideY, "sans", 7.8, COLOR_INK);
+  pdf.addUriLink(sideX, sideY, emailW, 7.8, `mailto:${personalInfo.email}`, COLOR_HAIRLINE);
+  sideY -= 13.5;
+
+  const webText = sanitizeWinAnsi(labels.portfolioWebLabel);
+  const webW = measureTextWidth(webText, "sansBold", 8.0);
+  pdf.drawText(webText, sideX, sideY, "sansBold", 8.0, COLOR_INK);
+  pdf.addUriLink(sideX, sideY, webW, 8.0, personalInfo.portfolioUrl, COLOR_ACCENT_BAR);
+  sideY -= 13.5;
+
+  const drawPairedLinks = (
+    first: { label: string; url: string },
+    second: { label: string; url: string },
+    yPos: number
+  ) => {
+    const linkSize = 7.9;
+    const firstLabel = sanitizeWinAnsi(first.label);
+    const secondLabel = sanitizeWinAnsi(second.label);
+    const firstW = measureTextWidth(firstLabel, "sans", linkSize);
+    const dotChar = "·";
+    const dotW = measureTextWidth(dotChar, "sansBold", linkSize);
+    const pad = 5;
+    const secondW = measureTextWidth(secondLabel, "sans", linkSize);
+
+    pdf.drawText(firstLabel, sideX, yPos, "sans", linkSize, COLOR_INK);
+    pdf.addUriLink(sideX, yPos, firstW, linkSize, first.url, COLOR_HAIRLINE);
+
+    pdf.drawText(dotChar, sideX + firstW + pad, yPos, "sansBold", linkSize, COLOR_MUTED);
+
+    const secondX = sideX + firstW + pad * 2 + dotW;
+    pdf.drawText(secondLabel, secondX, yPos, "sans", linkSize, COLOR_INK);
+    pdf.addUriLink(secondX, yPos, secondW, linkSize, second.url, COLOR_HAIRLINE);
+  };
+
+  drawPairedLinks(
     { label: "LinkedIn", url: personalInfo.linkedinUrl },
     { label: "Behance", url: personalInfo.behanceUrl },
+    sideY
+  );
+  sideY -= 13.2;
+
+  drawPairedLinks(
     { label: "WhatsApp", url: personalInfo.whatsappUrl },
     { label: "linktr.ee/Alekei", url: personalInfo.linktreeUrl },
-  ];
+    sideY
+  );
+  sideY -= 21;
 
-  let contactX = MARGIN_X;
-  const contactFontSize = 8.4;
-  const sepChar = "·";
-  const sepW = measureTextWidth(sepChar, "sans", contactFontSize);
-  const sepPad = 7;
+  // -------------------------------------------------------------------------
+  // SIDEBAR 02 / PROFILE
+  // -------------------------------------------------------------------------
+  sideY = drawSidebarHeader(labels.sidebarProfile, sideY);
 
-  contactItems.forEach((item, idx) => {
-    const labelText = sanitizeWinAnsi(item.label);
-    const labelW = measureTextWidth(labelText, "sans", contactFontSize);
-    pdf.drawText(labelText, contactX, y, "sans", contactFontSize, COLOR_INK);
-    pdf.addUriLink(contactX, y, labelW, contactFontSize, item.url, COLOR_HAIRLINE);
-    contactX += labelW;
-
-    if (idx < contactItems.length - 1) {
-      contactX += sepPad;
-      pdf.drawText(sepChar, contactX, y, "sans", contactFontSize, COLOR_MUTED);
-      contactX += sepW + sepPad;
-    }
-  });
-
-  y -= 11;
-  pdf.drawLine(MARGIN_X, y, A4_WIDTH - MARGIN_X, y, 1.0, COLOR_ACCENT_RULE);
-
-  // =========================================================================
-  // 01 / PROFILE
-  // =========================================================================
-  y -= 20;
-  y = drawSectionHeader(labels.sectionProfile, MARGIN_X, y, CONTENT_WIDTH);
-
-  const bioLines = wrapText(heroData.bio, "sans", 8.7, CONTENT_WIDTH, 3);
+  const bioLines = wrapText(labels.profileBio, "sans", 7.9, sideInnerW, 7);
   for (const line of bioLines) {
-    pdf.drawText(line, MARGIN_X, y, "sans", 8.7, COLOR_BODY);
-    y -= 12.6;
+    pdf.drawText(line, sideX, sideY, "sans", 7.9, COLOR_BODY);
+    sideY -= 11.4;
   }
 
-  const specialtiesLine = sanitizeWinAnsi(heroData.specialtyChips.join(" · "));
-  const specLines = wrapText(specialtiesLine, "sansBold", 7.7, CONTENT_WIDTH, 2);
-  y -= 3;
-  for (const line of specLines) {
-    pdf.drawText(line, MARGIN_X, y, "sansBold", 7.7, COLOR_MUTED);
-    y -= 11.2;
+  sideY -= 5;
+  for (const focus of labels.profileFocuses) {
+    const bulletIndent = 7.5;
+    const fLines = wrapText(focus, "sans", 7.45, sideInnerW - bulletIndent, 2);
+    fLines.forEach((line, idx) => {
+      if (idx === 0) {
+        pdf.drawText("•", sideX, sideY, "sansBold", 7.45, COLOR_MUTED);
+      }
+      pdf.drawText(line, sideX + bulletIndent, sideY, "sans", 7.45, COLOR_MUTED);
+      sideY -= 10.6;
+    });
   }
 
-  // =========================================================================
-  // 02 / KEY PROJECTS
-  // =========================================================================
-  y -= 10;
-  y = drawSectionHeader(labels.sectionProjects, MARGIN_X, y, CONTENT_WIDTH);
+  sideY -= 14;
 
-  for (const project of stickyProjects) {
-    const custom = labels.projectSummaries[project.id];
-    const projTitle = sanitizeWinAnsi(custom?.title ?? project.title);
-    const projMeta = sanitizeWinAnsi(custom?.meta ?? project.metadata);
-    const projDesc = custom?.description ?? project.summary;
-    const projStack = sanitizeWinAnsi(`${labels.stackPrefix} ${project.designStack.join(" · ")}`);
-
-    const metaW = measureTextWidth(projMeta, "sans", 7.6);
-    const titleMaxW = CONTENT_WIDTH - metaW - 12;
-    const titleLine = wrapText(projTitle, "sansBold", 9.1, titleMaxW, 1)[0] ?? projTitle;
-
-    pdf.drawText(titleLine, MARGIN_X, y, "sansBold", 9.1, COLOR_INK);
-    pdf.drawText(projMeta, A4_WIDTH - MARGIN_X - metaW, y + 0.5, "sans", 7.6, COLOR_MUTED);
-    y -= 12.2;
-
-    const descLines = wrapText(projDesc, "sans", 8.3, CONTENT_WIDTH, 3);
-    for (const line of descLines) {
-      pdf.drawText(line, MARGIN_X, y, "sans", 8.3, COLOR_BODY);
-      y -= 11.6;
-    }
-
-    pdf.drawText(projStack, MARGIN_X, y + 0.4, "sans", 7.4, COLOR_MUTED);
-    y -= 15.5;
-  }
-
-  // Portfolio Featured Case (1-line executive callout + clickable Behance link)
-  const featuredCase = portfolioCases[0];
-  if (featuredCase) {
-    const prefixText = sanitizeWinAnsi(labels.portfolioPrefix);
-    const behanceLabel = sanitizeWinAnsi(labels.viewBehance);
-    const behanceW = measureTextWidth(behanceLabel, "sansBold", 7.7);
-    const portfolioSummary =
-      locale === "en"
-        ? "Web Redesign & Editorial Art Direction (Wine tourism & bookings)"
-        : "Rediseño Web & Dirección de Arte Editorial (enoturismo y reservas)";
-
-    pdf.drawText(prefixText, MARGIN_X, y, "sansBold", 8.1, COLOR_INK);
-    const prefixW = measureTextWidth(prefixText, "sansBold", 8.1);
-    const availableDescW = CONTENT_WIDTH - prefixW - behanceW - 14;
-    const clippedPortfolioDesc = wrapText(portfolioSummary, "sans", 8.0, availableDescW, 1)[0] ?? "";
-    pdf.drawText(clippedPortfolioDesc, MARGIN_X + prefixW + 4, y, "sans", 8.0, COLOR_BODY);
-
-    const linkX = A4_WIDTH - MARGIN_X - behanceW;
-    pdf.drawText(behanceLabel, linkX, y, "sansBold", 7.7, COLOR_INK);
-    pdf.addUriLink(linkX, y, behanceW, 7.7, featuredCase.behanceUrl, COLOR_HAIRLINE);
-    y -= 16;
-  }
-
-  // =========================================================================
-  // 03 / EXPERIENCE
-  // =========================================================================
-  y -= 8;
-  y = drawSectionHeader(labels.sectionExperience, MARGIN_X, y, CONTENT_WIDTH);
-
-  for (const exp of experienceList) {
-    const companyText = sanitizeWinAnsi(exp.company);
-    const roleText = sanitizeWinAnsi(`— ${exp.role}`);
-    const periodText = sanitizeWinAnsi(exp.period);
-    const periodW = measureTextWidth(periodText, "sansBold", 7.9);
-
-    pdf.drawText(companyText, MARGIN_X, y, "sansBold", 9.1, COLOR_INK);
-    const companyW = measureTextWidth(companyText, "sansBold", 9.1);
-    const roleOffsetX = MARGIN_X + companyW + 5;
-    const maxRoleW = A4_WIDTH - MARGIN_X - periodW - roleOffsetX - 10;
-    const clippedRole = wrapText(roleText, "sans", 8.5, maxRoleW, 1)[0] ?? "";
-    pdf.drawText(clippedRole, roleOffsetX, y, "sans", 8.5, COLOR_BODY);
-
-    pdf.drawText(periodText, A4_WIDTH - MARGIN_X - periodW, y + 0.5, "sansBold", 7.9, COLOR_MUTED);
-    y -= 11.4;
-
-    pdf.drawText(exp.subtitle, MARGIN_X, y, "sans", 7.5, COLOR_MUTED);
-    y -= 11.8;
-
-    const expDesc = labels.experienceSummaries[exp.id] ?? exp.description;
-    const descLines = wrapText(expDesc, "sans", 8.3, CONTENT_WIDTH, 3);
-    for (const line of descLines) {
-      pdf.drawText(line, MARGIN_X, y, "sans", 8.3, COLOR_BODY);
-      y -= 11.6;
-    }
-
-    y -= 7;
-  }
-
-  // =========================================================================
-  // 04 / EDUCATION (Left) + 05 / STACK & TOOLS (Right)
-  // =========================================================================
-  y -= 7;
-  const colGap = 24;
-  const leftColWidth = Math.floor((CONTENT_WIDTH - colGap) * 0.5);
-  const rightColWidth = CONTENT_WIDTH - leftColWidth - colGap;
-  const rightColX = MARGIN_X + leftColWidth + colGap;
-
-  const twoColTopY = y;
-
-  // Left Column: Education
-  let leftY = drawSectionHeader(labels.sectionEducation, MARGIN_X, twoColTopY, leftColWidth);
+  // -------------------------------------------------------------------------
+  // SIDEBAR 03 / EDUCATION
+  // -------------------------------------------------------------------------
+  sideY = drawSidebarHeader(labels.sidebarEducation, sideY);
 
   for (const edu of educationData) {
-    const instText = sanitizeWinAnsi(edu.institution);
-    const periodText = sanitizeWinAnsi(edu.period);
-    const periodW = measureTextWidth(periodText, "sansBold", 7.5);
-    const instLine = wrapText(instText, "sansBold", 8.7, leftColWidth - periodW - 8, 1)[0] ?? instText;
+    const periodText = sanitizeWinAnsi(edu.period.toUpperCase());
+    pdf.drawText(periodText, sideX, sideY, "mono", 6.7, COLOR_MUTED);
+    sideY -= 10.2;
 
-    pdf.drawText(instLine, MARGIN_X, leftY, "sansBold", 8.7, COLOR_INK);
-    pdf.drawText(periodText, MARGIN_X + leftColWidth - periodW, leftY + 0.4, "sansBold", 7.5, COLOR_MUTED);
-    leftY -= 11.8;
+    const instLines = wrapText(edu.institution, "sansBold", 8.2, sideInnerW, 2);
+    for (const instLine of instLines) {
+      pdf.drawText(instLine, sideX, sideY, "sansBold", 8.2, COLOR_INK);
+      sideY -= 10.8;
+    }
 
-    const degLines = wrapText(edu.degree, "sans", 8.1, leftColWidth, 2);
+    const degLines = wrapText(edu.degree, "sans", 7.6, sideInnerW, 2);
     for (const line of degLines) {
-      pdf.drawText(line, MARGIN_X, leftY, "sans", 8.1, COLOR_BODY);
-      leftY -= 10.8;
+      pdf.drawText(line, sideX, sideY, "sans", 7.6, COLOR_BODY);
+      sideY -= 10.4;
     }
 
     if (edu.highlight.trim()) {
-      pdf.drawText(edu.highlight, MARGIN_X, leftY, "sansBold", 7.6, COLOR_MUTED);
-      leftY -= 12;
-    } else {
-      leftY -= 1.5;
+      pdf.drawText(edu.highlight, sideX, sideY, "sansBold", 7.3, COLOR_MUTED);
+      sideY -= 11;
     }
 
     if (edu.id === "coderhouse") {
+      sideY -= 1.5;
       for (const course of labels.coderhouseShortItems) {
-        const cLines = wrapText(`• ${course}`, "sans", 7.5, leftColWidth, 2);
-        for (const cLine of cLines) {
-          pdf.drawText(cLine, MARGIN_X, leftY, "sans", 7.5, COLOR_BODY);
-          leftY -= 10.4;
-        }
+        const cLines = wrapText(course, "sans", 7.25, sideInnerW - 7.5, 2);
+        cLines.forEach((cLine, idx) => {
+          if (idx === 0) {
+            pdf.drawText("•", sideX, sideY, "sansBold", 7.25, COLOR_MUTED);
+          }
+          pdf.drawText(cLine, sideX + 7.5, sideY, "sans", 7.25, COLOR_BODY);
+          sideY -= 10.2;
+        });
       }
-    } else if (edu.details[0]) {
-      const detLines = wrapText(edu.details[0], "sans", 7.6, leftColWidth, 2);
-      for (const dLine of detLines) {
-        pdf.drawText(dLine, MARGIN_X, leftY, "sans", 7.6, COLOR_BODY);
-        leftY -= 10.4;
+    } else {
+      const focusLines = wrapText(labels.uncuyoFocus, "sans", 7.35, sideInnerW, 3);
+      for (const line of focusLines) {
+        pdf.drawText(line, sideX, sideY, "sans", 7.35, COLOR_BODY);
+        sideY -= 10.3;
       }
     }
 
-    leftY -= 9;
+    sideY -= 11;
   }
 
-  // Right Column: Stack & Tools
-  let rightY = drawSectionHeader(labels.sectionStack, rightColX, twoColTopY, rightColWidth);
+  sideY -= 4;
+
+  // -------------------------------------------------------------------------
+  // SIDEBAR 04 / STACK & AI
+  // -------------------------------------------------------------------------
+  sideY = drawSidebarHeader(labels.sidebarStack, sideY);
 
   for (const category of stackCategories) {
-    pdf.drawText(category.title, rightColX, rightY, "sansBold", 8.4, COLOR_INK);
-    rightY -= 11.4;
+    pdf.drawText(category.title, sideX, sideY, "sansBold", 7.9, COLOR_INK);
+    sideY -= 10.8;
 
     const itemsText = category.items.join(" · ");
-    const itemLines = wrapText(itemsText, "sans", 7.9, rightColWidth, 4);
+    const itemLines = wrapText(itemsText, "sans", 7.35, sideInnerW, 4);
     for (const line of itemLines) {
-      pdf.drawText(line, rightColX, rightY, "sans", 7.9, COLOR_BODY);
-      rightY -= 10.6;
+      pdf.drawText(line, sideX, sideY, "sans", 7.35, COLOR_BODY);
+      sideY -= 10.3;
     }
 
-    rightY -= 8.5;
+    sideY -= 8.5;
   }
 
-  // Subtle vertical hairline between bottom two columns
-  const dividerBottomY = Math.max(Math.min(leftY, rightY) + 8, 44);
-  pdf.drawLine(
-    MARGIN_X + leftColWidth + colGap / 2,
-    twoColTopY - 12,
-    MARGIN_X + leftColWidth + colGap / 2,
-    dividerBottomY,
-    0.45,
-    COLOR_HAIRLINE
-  );
+  // =========================================================================
+  // RIGHT MAIN COLUMN (Editorial Serif Sections + 2-Bullet Impact Entries)
+  // =========================================================================
+  const drawMainSectionHeader = (indexNum: string, title: string, yPos: number): number => {
+    const cleanIdx = sanitizeWinAnsi(indexNum);
+    const idxW = measureTextWidth(cleanIdx, "monoBold", 8.4);
+    pdf.drawText(cleanIdx, mainX, yPos + 1.0, "monoBold", 8.4, COLOR_MUTED);
+    pdf.drawText(sanitizeWinAnsi(title), mainX + idxW + 7, yPos, "serif", 13.5, COLOR_INK);
+    pdf.drawLine(mainX, yPos - 6, mainX + mainW, yPos - 6, 0.85, COLOR_INK);
+    return yPos - 21;
+  };
+
+  let mainY = bodyTop - 15;
+
+  // -------------------------------------------------------------------------
+  // MAIN 01 / KEY PRODUCTION PROJECTS
+  // -------------------------------------------------------------------------
+  mainY = drawMainSectionHeader(labels.mainProjectsIndex, labels.mainProjectsTitle, mainY);
+
+  const bulletOffset = 8.5;
+
+  for (const project of stickyProjects) {
+    const item = labels.projects[project.id];
+    if (!item) continue;
+
+    const entryTopY = mainY + 6.5;
+    const textX = mainX + 9;
+    const textW = mainW - 9;
+
+    // Micro mono metadata overline eliminates any title/meta collision
+    pdf.drawText(sanitizeWinAnsi(item.meta), textX, mainY, "mono", 6.7, COLOR_MUTED);
+    mainY -= 11.4;
+
+    const titleLine = wrapText(item.title, "sansBold", 9.4, textW, 1)[0] ?? item.title;
+    pdf.drawText(titleLine, textX, mainY, "sansBold", 9.4, COLOR_INK);
+    mainY -= 13.2;
+
+    for (const bullet of item.bullets) {
+      const bLines = wrapText(bullet, "sans", 8.25, textW - bulletOffset, 3);
+      bLines.forEach((line, idx) => {
+        if (idx === 0) {
+          pdf.drawText("•", textX, mainY, "sansBold", 8.25, COLOR_INK);
+        }
+        pdf.drawText(line, textX + bulletOffset, mainY, "sans", 8.25, COLOR_BODY);
+        mainY -= 11.7;
+      });
+      mainY -= 1.8;
+    }
+
+    const stackLine = sanitizeWinAnsi(`${labels.stackPrefix} ${item.stack}`);
+    const stackLines = wrapText(stackLine, "mono", 6.8, textW, 2);
+    for (const sLine of stackLines) {
+      pdf.drawText(sLine, textX, mainY, "mono", 6.8, COLOR_MUTED);
+      mainY -= 9.5;
+    }
+
+    // Subtle vertical editorial marker framing each project entry
+    const entryBottomY = mainY + 8;
+    pdf.drawRect(mainX, entryBottomY, 1.8, entryTopY - entryBottomY, COLOR_ACCENT_BAR);
+
+    mainY -= 11;
+  }
+
+  // Featured Portfolio Callout Card (Bodega Tierras Altas)
+  const featuredCase = portfolioCases[0];
+  if (featuredCase) {
+    const cardH = 34;
+    const cardBottomY = mainY - cardH + 9;
+    pdf.drawBorderedRect(mainX, cardBottomY, mainW, cardH, COLOR_PAPER, COLOR_HAIRLINE, 0.5);
+
+    const cardPadX = 11;
+    const cardTextX = mainX + cardPadX;
+    const linkLabel = sanitizeWinAnsi(labels.viewBehance);
+    const linkW = measureTextWidth(linkLabel, "sansBold", 7.8);
+    const linkX = mainX + mainW - cardPadX - linkW;
+
+    pdf.drawText(labels.portfolioCalloutTitle, cardTextX, cardBottomY + 20.8, "sansBold", 8.6, COLOR_INK);
+    pdf.drawText(linkLabel, linkX, cardBottomY + 20.8, "sansBold", 7.8, COLOR_INK);
+    pdf.addUriLink(linkX, cardBottomY + 20.8, linkW, 7.8, featuredCase.behanceUrl, COLOR_ACCENT_BAR);
+
+    const descMaxW = mainW - cardPadX * 2;
+    const descLine = wrapText(labels.portfolioCalloutDesc, "sans", 7.9, descMaxW, 1)[0] ?? "";
+    pdf.drawText(descLine, cardTextX, cardBottomY + 8.5, "sans", 7.9, COLOR_BODY);
+
+    mainY = cardBottomY - 24;
+  }
+
+  // -------------------------------------------------------------------------
+  // MAIN 02 / PROFESSIONAL EXPERIENCE
+  // -------------------------------------------------------------------------
+  mainY = drawMainSectionHeader(labels.mainExperienceIndex, labels.mainExperienceTitle, mainY);
+
+  experienceList.forEach((exp, expIdx) => {
+    const expCopy = labels.experience[exp.id];
+    const companyText = sanitizeWinAnsi(exp.company);
+    const periodText = sanitizeWinAnsi(exp.period.toUpperCase());
+    const periodW = measureTextWidth(periodText, "monoBold", 6.9);
+
+    // Line 1: Company bold left + Period mono right (generous room, zero collision)
+    const companyMaxW = mainW - periodW - 12;
+    const companyLine = wrapText(companyText, "sansBold", 9.4, companyMaxW, 1)[0] ?? companyText;
+    pdf.drawText(companyLine, mainX, mainY, "sansBold", 9.4, COLOR_INK);
+    pdf.drawText(periodText, mainX + mainW - periodW, mainY + 0.9, "monoBold", 6.9, COLOR_MUTED);
+    mainY -= 12.2;
+
+    // Line 2: Role + Subtitle
+    const roleSubtitle = sanitizeWinAnsi(`${exp.role} · ${exp.subtitle}`);
+    const roleLines = wrapText(roleSubtitle, "sans", 7.8, mainW, 2);
+    for (const rLine of roleLines) {
+      pdf.drawText(rLine, mainX, mainY, "sans", 7.8, COLOR_MUTED);
+      mainY -= 10.8;
+    }
+    mainY -= 2.2;
+
+    // 2 concise impact bullets
+    const bullets = expCopy?.bullets ?? [exp.description];
+    for (const bullet of bullets) {
+      const bLines = wrapText(bullet, "sans", 8.25, mainW - bulletOffset, 3);
+      bLines.forEach((line, idx) => {
+        if (idx === 0) {
+          pdf.drawText("•", mainX, mainY, "sansBold", 8.25, COLOR_INK);
+        }
+        pdf.drawText(line, mainX + bulletOffset, mainY, "sans", 8.25, COLOR_BODY);
+        mainY -= 11.7;
+      });
+      mainY -= 1.8;
+    }
+
+    // Compact mono tags line
+    const tagsText = sanitizeWinAnsi(expCopy?.tags ?? exp.tags.join(" · "));
+    pdf.drawText(tagsText, mainX, mainY, "mono", 6.8, COLOR_MUTED);
+
+    if (expIdx < experienceList.length - 1) {
+      pdf.drawLine(mainX, mainY - 8.5, mainX + mainW, mainY - 8.5, 0.45, COLOR_HAIRLINE);
+      mainY -= 21;
+    }
+  });
 
   // =========================================================================
-  // FOOTER (Portfolio Link + Page Indicator)
+  // FOOTER (Portfolio Web Link + Page Indicator)
   // =========================================================================
-  const footerRuleY = 32;
+  const footerRuleY = 30;
   pdf.drawLine(MARGIN_X, footerRuleY, A4_WIDTH - MARGIN_X, footerRuleY, 0.5, COLOR_HAIRLINE);
 
-  const footerY = 20;
+  const footerY = 17.5;
   const noteText = sanitizeWinAnsi(labels.footerNote);
-  pdf.drawText(noteText, MARGIN_X, footerY, "sans", 7.3, COLOR_MUTED);
-  const noteW = measureTextWidth(noteText, "sans", 7.3);
-  const linkLabel = sanitizeWinAnsi(labels.portfolioWebLabel);
-  const linkX = MARGIN_X + noteW + 5;
-  const linkW = measureTextWidth(linkLabel, "sansBold", 7.3);
-  pdf.drawText(linkLabel, linkX, footerY, "sansBold", 7.3, COLOR_INK);
-  pdf.addUriLink(linkX, footerY, linkW, 7.3, personalInfo.portfolioUrl, COLOR_HAIRLINE);
+  pdf.drawText(noteText, MARGIN_X, footerY, "sans", 7.5, COLOR_MUTED);
+  const noteW = measureTextWidth(noteText, "sans", 7.5);
+
+  const footerLinkLabel = sanitizeWinAnsi(labels.portfolioWebLabel);
+  const footerLinkX = MARGIN_X + noteW + 7;
+  const footerLinkW = measureTextWidth(footerLinkLabel, "sansBold", 7.5);
+  pdf.drawText(footerLinkLabel, footerLinkX, footerY, "sansBold", 7.5, COLOR_INK);
+  pdf.addUriLink(footerLinkX, footerY, footerLinkW, 7.5, personalInfo.portfolioUrl, COLOR_ACCENT_BAR);
 
   const pageNumText = "A4 · 1 / 1";
-  const pageNumW = measureTextWidth(pageNumText, "sans", 7.3);
-  pdf.drawText(pageNumText, A4_WIDTH - MARGIN_X - pageNumW, footerY, "sans", 7.3, COLOR_MUTED);
+  const pageNumW = measureTextWidth(pageNumText, "mono", 7.0);
+  pdf.drawText(pageNumText, A4_WIDTH - MARGIN_X - pageNumW, footerY, "mono", 7.0, COLOR_MUTED);
 
   return pdf.save({
     title: labels.docTitle,
