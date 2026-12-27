@@ -1,10 +1,8 @@
-import { EducationStackSection } from "@/components/sections/EducationStackSection";
-import { ExperienceSection } from "@/components/sections/ExperienceSection";
-import { FooterSection } from "@/components/sections/FooterSection";
+import { AboutV2Section } from "@/components/sections/AboutV2Section";
+import { ContactV2Section } from "@/components/sections/ContactV2Section";
 import { HeaderNavbar } from "@/components/sections/HeaderNavbar";
-import { HeroSection } from "@/components/sections/HeroSection";
-import { PortfolioSection } from "@/components/sections/PortfolioSection";
-import { StickyProjectsSection } from "@/components/sections/StickyProjectsSection";
+import { HeroV2Section } from "@/components/sections/HeroV2Section";
+import { ProjectsV2Section } from "@/components/sections/ProjectsV2Section";
 import { MobileScrollTopButton } from "@/components/ui/MobileScrollTopButton";
 
 export default function HomePage() {
@@ -12,13 +10,11 @@ export default function HomePage() {
     <div className="min-h-screen bg-paper text-ink">
       <HeaderNavbar />
       <main>
-        <HeroSection />
-        <StickyProjectsSection />
-        <PortfolioSection />
-        <ExperienceSection />
-        <EducationStackSection />
+        <HeroV2Section />
+        <ProjectsV2Section />
+        <AboutV2Section />
       </main>
-      <FooterSection />
+      <ContactV2Section />
       <MobileScrollTopButton />
     </div>
   );

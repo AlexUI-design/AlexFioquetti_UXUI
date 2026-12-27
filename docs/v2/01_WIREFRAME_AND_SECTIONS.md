@@ -6,7 +6,7 @@
 
 - **Izquierda:** `Alex Fioquetti` (ancla a `#inicio`).
 - **Centro / Derecha:** `Proyectos` (`#proyectos`) · `Sobre mí` (`#sobre-mi`) · `Contacto` (`#contacto`).
-- **Utilidades compactas:** selector `ES / EN`, toggle `Claro / Oscuro` y botón `CV PDF` (`/api/cv?lang=es|en`).
+- **Utilidades compactas:** selector `ES / EN` y botón `CV PDF` (`/api/cv?lang=es|en`). *(Solo modo claro cálido, sin toggle de tema oscuro ni ubicación visible).*
 
 ---
 
@@ -26,11 +26,10 @@
 | 2. MIS MEJORES PROYECTOS (#proyectos)                             |
 |  +-----------------+  +-----------------+  +-----------------+    |
 |  | [Cover]         |  | [Cover]         |  | [Cover]         |    |
-|  | 01 · Advanta    |  | 02 · Syngenta   |  | 03 · Scalter    |    |
+|  | 01 · Advanta    |  | 02 · Nomadear   |  | 03 · Bodega T.A.|    |
 |  | 1 línea resumen |  | 1 línea resumen |  | 1 línea resumen |    |
 |  | Ver caso ->     |  | Ver caso ->     |  | Ver caso ->     |    |
 |  +-----------------+  +-----------------+  +-----------------+    |
-|  (Mención discreta a Bodega Tierras Altas -> Behance)             |
 +-------------------------------------------------------------------+
 | 3. SOBRE MÍ (#sobre-mi)                                           |
 |  +---------------+  Storytelling:                                 |
@@ -54,33 +53,31 @@ En **Mobile**, cada bloque apila en 1 columna manteniendo el orden: texto princi
 
 ### Sección 1 — Portada (`#inicio`)
 - **Objetivo:** que en 3 segundos cualquier persona entienda quién sos y qué hacés.
+- **Estilo:** estética cálida y cercana (más aire, bordes redondeados y color de acento suave).
 - **Elementos:**
   - Badge discreto de estado (`Disponible` / `Available`).
-  - Titular humano + rol exacto: **Alex Gabriel Fioquetti — Diseñador Industrial · Diseñador UX/UI**.
-  - Propuesta de valor en 1 frase (producto digital B2B, sistemas de diseño y experiencias web/móviles/conversacionales).
-  - Foto personal: `/images/profile/hero-portrait.webp` (`[COMPLETAR POR ALEX]`).
+  - Titular elegido: **Product Designer | Discovery, UX/UI y Sistemas de Diseño**.
+  - Bajada humana (1 frase) integrando tu base en **Diseño Industrial** y **producto digital B2B** *(sin mostrar ubicación)*.
+  - Foto personal: placeholder limpio preparado para reemplazar por `/images/profile/hero-portrait.webp`.
   - CTAs: `Ver proyectos` (scroll a `#proyectos`) y `Hablemos` (scroll a `#contacto`).
 
 ### Sección 2 — Mis mejores proyectos (`#proyectos`)
-- **Objetivo:** mostrar 3 casos reales en producción (**Advanta**, **Syngenta**, **Scalter**) con acceso directo a su Case Study completo.
-- **Cada tarjeta incluye:** portada limpia, etiqueta de cliente/contexto, título claro, 1 frase de resultado o foco y acción `Ver caso`.
-- **Caso complementario (*Bodega Tierras Altas*):** enlace discreto al caso en Behance para vacantes de diseño web/UI o marca, sin diluir los 3 casos principales de producto B2B.
-- **Decisión pendiente antes de codear:**
-  - *Opción A (Recomendada):* ruta dedicada `/proyectos/[slug]` para cada Case Study (permite compartir URL directa de un caso y lectura cómoda sin recargar la Home).
-  - *Opción B:* panel/drawer editorial in-situ manteniendo estrictamente una sola página.
+- **Objetivo:** mostrar el Top 3 seleccionado (**Advanta**, **Nomadear**, **Bodega Tierras Altas**) con acceso directo a su Case Study completo.
+- **Cada tarjeta incluye:** portada limpia, etiqueta de contexto, título claro, 1 frase de qué resuelve y acción `Ver caso →`.
+- **Navegación cerrada:** rutas dedicadas `/proyectos/advanta`, `/proyectos/nomadear` y `/proyectos/bodega-tierras-altas`.
 
 ### Sección 3 — Sobre mí (`#sobre-mi`)
 - **Objetivo:** conectar tu historia personal con tu forma de diseñar (*storytelling* real, sin relleno).
 - **Hilo narrativo:**
   1. **Base proyectual:** Diseño Industrial en la **UNCuyo (2009–2018)** — pensar en sistemas, ergonomía, uso real y restricciones constructivas.
-  2. **Empatía bajo presión:** **Casino Arena Maipú (2013–2024)** — más de una década resolviendo conflictos cara a cara con miles de personas.
+  2. **Empatía bajo presión:** **Casino Arena Maipú (2013–2024)** *(sin duración numérica)* — atención cara a cara y resolución de conflictos en vivo.
   3. **Producto digital B2B:** **Flock IT (2023–Actualidad)** + especialización en **Coderhouse (2024–2025)** — diseñar plataformas B2B, design systems y flujos conversacionales junto a PM y desarrollo.
-- **Elementos:** foto cercana (`/images/profile/about-portrait.webp`, `[COMPLETAR POR ALEX]`), relato breve, resumen escaneable de competencias clave y botón `Descargar CV completo (PDF)` (`/api/cv`).
+- **Elementos:** placeholder limpio para segunda foto (`/images/profile/about-portrait.webp`), relato breve, síntesis sin notas numéricas, idiomas (`Español nativo · Inglés básico A1/A2`) y botón `Descargar CV completo (PDF)` (`/api/cv`).
 
 ### Sección 4 — Contacto (`#contacto`)
 - **Objetivo:** cierre sin fricción con un llamado a la acción evidente (`¿Hablamos?`).
-- **Canales verificados:**
-  - Email: `alexgabrielfioquetti@gmail.com`
+- **CTA principal único:** botón grande a **Email directo** (`mailto:alexgabrielfioquetti@gmail.com`).
+- **Enlaces secundarios:**
   - WhatsApp: `https://wa.me/5492612535082`
   - LinkedIn: `https://www.linkedin.com/in/alex-fioquetti-ux-ui/`
   - Behance: `https://www.behance.net/AlexFioquetti`

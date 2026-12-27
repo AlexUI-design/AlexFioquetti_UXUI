@@ -27,16 +27,24 @@
 
 ---
 
-## 3. Qué se conserva de `v1` y reglas de integridad
+## 3. Decisiones cerradas de diseño y contenido (`v2`)
 
-- **Identidad factual:** *Diseñador Industrial · Diseñador UX/UI* (sin inventar cargos ni seniority).
-- **Soporte técnico:** bilingüe `ES / EN`, modo claro/oscuro y descarga del CV en PDF (`GET /api/cv?lang=es|en`).
-- **Cero datos inventados:** todo dato que falte (fotos, cantidad de entrevistas, decisiones descartadas, métricas adicionales) queda marcado explícitamente como `[COMPLETAR POR ALEX]` hasta confirmarlo.
+- **Referencia visual base:** estilo *Oluwatosin* (minimalismo cálido y humano, `max-w-[1280px]`, mucho aire y bordes redondeados progresivos).
+- **Tipografía aprobada:** **Sora** (display) + **Figtree** (cuerpo) + **IBM Plex Mono** (etiquetas/mono).
+- **Acento de color y modo:** **solo modo claro cálido** con un único acento **Coral suave** (`#D37E76` gráfico / `#9E4A42` texto accesible / `#FBF0EE` superficie suave).
+- **Motion:** **sutil y liviano** (`opacity + translateY` una sola vez al entrar en viewport + hover limpio en tarjetas y pills).
+- **Titular en Portada:** `Product Designer | Discovery, UX/UI y Sistemas de Diseño` (manteniendo `Diseñador Industrial · Diseñador UX/UI` en bajada/Sobre mí).
+- **Top 3 de proyectos en Home:** **Advanta**, **Nomadear** y **Bodega Tierras Altas**. *(Syngenta y Scalter siguen documentados en `docs/PERFIL_ALEX_FIOQUETTI.md` y en `v1`).*
+- **Apertura de casos:** páginas dedicadas `/proyectos/advanta`, `/proyectos/nomadear` y `/proyectos/bodega-tierras-altas`.
+- **Contacto principal:** botón grande a **Email directo** (`alexgabrielfioquetti@gmail.com`) + enlaces secundarios (`WhatsApp`, `LinkedIn`, `Behance`, `Linktree`).
+- **Reglas de perfil:** ubicación oculta en web, sin notas numéricas académicas, Casino Arena Maipú como `2013 — 2024` en *Sobre mí*, idiomas `Español nativo · Inglés básico (A1/A2)` y placeholders limpios para fotos hasta tener las definitivas.
+- **Cero datos inventados:** todo dato faltante se confirma con Alex antes de publicarlo o queda marcado explícitamente como `[CONFIRMAR]`.
 
 ---
 
 ## 4. Índice de documentos de `v2`
 
+- [../PERFIL_ALEX_FIOQUETTI.md](../PERFIL_ALEX_FIOQUETTI.md) — Base consolidada del perfil profesional (fuente de verdad).
 1. [01_WIREFRAME_AND_SECTIONS.md](./01_WIREFRAME_AND_SECTIONS.md) — Wireframe y especificación de las 4 secciones.
 2. [02_CASE_STUDIES_TEMPLATE.md](./02_CASE_STUDIES_TEMPLATE.md) — Plantilla y base factual de los 3 Case Studies.
 3. [03_DATA_AND_ASSETS_PLAN.md](./03_DATA_AND_ASSETS_PLAN.md) — Modelo de datos TypeScript e inventario de imágenes.

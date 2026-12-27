@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 
 interface SmoothScrollToOptions {
@@ -33,6 +34,7 @@ export function useSmoothScroll() {
 
 export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -112,6 +114,22 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     },
     []
   );
+
+  useEffect(() => {
+    lenisRef.current?.resize();
+    const hash = window.location.hash;
+    if (hash) {
+      const rafId = window.requestAnimationFrame(() => {
+        const target = document.querySelector(hash);
+        if (target) {
+          scrollTo(target, { offset: -80 });
+        }
+      });
+      return () => window.cancelAnimationFrame(rafId);
+    }
+
+    scrollTo(0, { immediate: true });
+  }, [pathname, scrollTo]);
 
   return (
     <SmoothScrollContext.Provider value={{ stop, start, resize, scrollTo }}>

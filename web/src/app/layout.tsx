@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Geist, IBM_Plex_Mono } from "next/font/google";
+import { Figtree, IBM_Plex_Mono, Sora } from "next/font/google";
 import { AppPreferencesProvider } from "@/components/providers/AppPreferencesProvider";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import "./globals.css";
 
-const cormorantGaramond = Cormorant_Garamond({
-  variable: "--font-serif",
+const sora = Sora({
+  variable: "--font-display",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
+});
+
+const figtree = Figtree({
+  variable: "--font-sans",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 const ibmPlexMono = IBM_Plex_Mono({
@@ -17,29 +22,21 @@ const ibmPlexMono = IBM_Plex_Mono({
   weight: ["400", "500", "600"],
 });
 
-const geistSans = Geist({
-  variable: "--font-sans",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "Alex Fioquetti — Diseñador Industrial · Diseñador UX/UI",
+  title: "Alex Fioquetti — Product Designer | Discovery, UX/UI y Sistemas de Diseño",
   description:
-    "CV web y portafolio de Alex Gabriel Fioquetti. Diseño de interfaces y ecosistemas digitales con base proyectual en Diseño Industrial, Atomic Design y squads ágiles.",
+    "Portafolio de Alex Gabriel Fioquetti, Diseñador Industrial y Product Designer UX/UI. Casos de estudio en producción, discovery y sistemas de diseño.",
 };
 
 const preferencesBootstrapScript = `
 (function () {
   try {
-    var theme = window.localStorage.getItem("af-portfolio-theme");
-    if (theme === "dark" || theme === "light") {
-      document.documentElement.dataset.theme = theme;
-    } else {
-      document.documentElement.dataset.theme = "light";
-    }
+    document.documentElement.dataset.theme = "light";
     var locale = window.localStorage.getItem("af-portfolio-locale");
     if (locale === "en" || locale === "es") {
       document.documentElement.lang = locale;
+    } else {
+      document.documentElement.lang = "es";
     }
   } catch (e) {}
 })();
@@ -55,7 +52,7 @@ export default function RootLayout({
       lang="es"
       data-theme="light"
       suppressHydrationWarning
-      className={`${cormorantGaramond.variable} ${ibmPlexMono.variable} ${geistSans.variable}`}
+      className={`${sora.variable} ${figtree.variable} ${ibmPlexMono.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: preferencesBootstrapScript }} />

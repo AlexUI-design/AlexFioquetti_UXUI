@@ -16,3 +16,13 @@ export const TAB_TRANSITION = {
   duration: 0.25,
   ease: EASE_EDITORIAL,
 } as const;
+
+export const REVEAL_TRANSITION = {
+  duration: 0.45,
+  ease: EASE_EDITORIAL,
+} as const;
+
+export const REVEAL_VIEWPORT = {
+  once: true,
+  amount: 0.15,
+} as const;

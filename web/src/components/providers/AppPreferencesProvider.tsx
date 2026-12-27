@@ -2,10 +2,9 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 
-export type ThemeMode = "light" | "dark";
+export type ThemeMode = "light";
 export type Locale = "es" | "en";
 
-const THEME_STORAGE_KEY = "af-portfolio-theme";
 const LOCALE_STORAGE_KEY = "af-portfolio-locale";
 
 interface AppPreferencesContextValue {
@@ -33,20 +32,12 @@ export function useAppPreferences() {
 }
 
 export function AppPreferencesProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeMode>("light");
   const [locale, setLocaleState] = useState<Locale>("es");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    document.documentElement.dataset.theme = "light";
     try {
-      const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
-      if (savedTheme === "dark" || savedTheme === "light") {
-        setThemeState(savedTheme);
-        document.documentElement.dataset.theme = savedTheme;
-      } else {
-        document.documentElement.dataset.theme = "light";
-      }
-
       const savedLocale = window.localStorage.getItem(LOCALE_STORAGE_KEY);
       if (savedLocale === "es" || savedLocale === "en") {
         setLocaleState(savedLocale);
@@ -55,33 +46,17 @@ export function AppPreferencesProvider({ children }: { children: React.ReactNode
         document.documentElement.lang = "es";
       }
     } catch {
-      document.documentElement.dataset.theme = "light";
       document.documentElement.lang = "es";
     }
     setMounted(true);
   }, []);
 
-  const setTheme = useCallback((nextTheme: ThemeMode) => {
-    setThemeState(nextTheme);
-    document.documentElement.dataset.theme = nextTheme;
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
-    } catch {
-      // Ignore storage failures in private browsing
-    }
+  const setTheme = useCallback(() => {
+    document.documentElement.dataset.theme = "light";
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setThemeState((prev) => {
-      const next: ThemeMode = prev === "light" ? "dark" : "light";
-      document.documentElement.dataset.theme = next;
-      try {
-        window.localStorage.setItem(THEME_STORAGE_KEY, next);
-      } catch {
-        // Ignore storage failures
-      }
-      return next;
-    });
+    document.documentElement.dataset.theme = "light";
   }, []);
 
   const setLocale = useCallback((nextLocale: Locale) => {
@@ -90,7 +65,7 @@ export function AppPreferencesProvider({ children }: { children: React.ReactNode
     try {
       window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale);
     } catch {
-      // Ignore storage failures
+      // Ignore storage failures in private browsing
     }
   }, []);
 
@@ -101,7 +76,7 @@ export function AppPreferencesProvider({ children }: { children: React.ReactNode
       try {
         window.localStorage.setItem(LOCALE_STORAGE_KEY, next);
       } catch {
-        // Ignore storage failures
+        // Ignore storage failures in private browsing
       }
       return next;
     });
@@ -109,7 +84,15 @@ export function AppPreferencesProvider({ children }: { children: React.ReactNode
 
   return (
     <AppPreferencesContext.Provider
-      value={{ theme, setTheme, toggleTheme, locale, setLocale, toggleLocale, mounted }}
+      value={{
+        theme: "light",
+        setTheme,
+        toggleTheme,
+        locale,
+        setLocale,
+        toggleLocale,
+        mounted,
+      }}
     >
       {children}
     </AppPreferencesContext.Provider>

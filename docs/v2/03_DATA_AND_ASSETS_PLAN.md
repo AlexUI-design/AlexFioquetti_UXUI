@@ -17,35 +17,34 @@ Crear archivos dedicados para la nueva vista sin romper `v1`:
 - `web/src/data/portfolio-v2-en.ts` (inglés) + helper `getLocalizedV2Data(locale)`
 
 Reutilizar `personalInfo`, `experienceList`, `educationData` y `stackCategories` de `cv-data.ts`, y tipar la narrativa nueva con interfaces estrictas:
-- `V2HeroData`: saludo, rol, propuesta de valor en 1 frase, ruta de foto, disponibilidad y CTAs.
-- `V2CaseStudy`: `slug`, `client`, `title`, `summary`, `coverImage`, `problem`, `research` (insights), `decisions` (decisión + por qué), `results` (impacto), `keyScreens` (2–4 capturas).
-- `V2AboutData`: foto, párrafos de storytelling, hitos resumidos y CTA al PDF.
-- `V2ContactData`: titular (`¿Hablamos?`), subtítulo y canales verificados.
+- `V2HeroData`: titular (`Product Designer | Discovery, UX/UI y Sistemas de Diseño`), bajada, ruta de foto (o `null` para placeholder), disponibilidad y CTAs.
+- `V2CaseStudy`: `slug` (`advanta` | `nomadear` | `bodega-tierras-altas`), `client`, `title`, `shortSubtitle`, `coverImage`, `problem`, `research`, `decisions`, `results`, `keyScreens` (3–4 capturas).
+- `V2AboutData`: ruta de foto (o `null` para placeholder), storytelling, síntesis sin notas numéricas, idiomas y CTA al PDF.
+- `V2ContactData`: titular (`¿Hablamos?`), CTA principal (`Email`) y enlaces secundarios.
 
 ---
 
-## 3. Assets nuevos pendientes (`[COMPLETAR POR ALEX]`)
+## 3. Fotos personales (placeholders hasta entrega)
 
-Guardar únicamente dentro de `web/public/images/profile/` en formato **WebP** o **AVIF** (< 150 KB cada una):
-
-| Archivo esperado | Uso | Especificación sugerida |
-| :--- | :--- | :--- |
-| `web/public/images/profile/hero-portrait.webp` | Sección 1 (Portada) | Retrato limpio y cercano, proporción 1:1 o 4:5, >= 800 px de ancho |
-| `web/public/images/profile/about-portrait.webp` | Sección 3 (Sobre mí) | Foto más espontánea/humana, proporción 4:5 o 3:4, >= 800 px de ancho |
+- **Estado actual:** implementar con **placeholders limpios** en código.
+- **Destino futuro:** cuando estén listas, guardar únicamente en `web/public/images/profile/` en **WebP/AVIF** (`< 150 KB` cada una):
+  - `web/public/images/profile/hero-portrait.webp` (Portada)
+  - `web/public/images/profile/about-portrait.webp` (Sobre mí)
 
 ---
 
-## 4. Assets existentes reutilizables (`web/public/images/`)
+## 4. Assets de proyectos para `v2`
 
-- **Advanta:**
+- **Advanta (ya en `web/public/images/`):**
   - `/images/proyecto-01-advanta/bo-del-bot/bo-bot-campanas-listado.png`
   - `/images/proyecto-01-advanta/club-advanta/club-advanta-loyalty-desktop.png`
   - `/images/proyecto-01-advanta/biblioteca/biblioteca-explorador.png`
-- **Syngenta:**
-  - `/images/proyecto-02-syngenta/web/syngenta-web-informe-malezas.png`
-  - `/images/proyecto-02-syngenta/mobile/syngenta-mobile-mapa-lote.png`
-- **Scalter:**
-  - `/images/proyecto-03-scalter/web/scalter-web-panel-pedidos.png`
-  - `/images/proyecto-03-scalter/mobile-bot/scalter-bot-menu-cuit.png`
-- **Bodega Tierras Altas (complementario):**
+- **Bodega Tierras Altas (ya en `web/public/images/`):**
   - `/images/portfolio-01-bodega/bodega-tierras-altas-cover.jpg`
+  - `/images/portfolio-01-bodega/bodega-tierras-altas-fullpage.jpg`
+- **Nomadear (WebP curadas en `web/public/images/proyecto-nomadear/`):**
+  - `/images/proyecto-nomadear/nomadear-renault-cover.webp`
+  - `/images/proyecto-nomadear/nomadear-renault-fullpage.webp`
+  - `/images/proyecto-nomadear/nomadear-panel-eventos.webp`
+  - `/images/proyecto-nomadear/nomadear-panel-flota.webp`
+  - `/images/proyecto-nomadear/nomadear-examenes.webp`

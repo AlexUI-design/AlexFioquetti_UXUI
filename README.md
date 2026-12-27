@@ -16,6 +16,7 @@ Repositorio oficial de la web personal y portafolio interactivo en Next.js + Ver
 
 ## Flujo de trabajo y documentación clave
 
+- **Base consolidada del perfil profesional:** [docs/PERFIL_ALEX_FIOQUETTI.md](./docs/PERFIL_ALEX_FIOQUETTI.md)
 - **Guía de versionado, ramas, commits y Vercel:** [docs/VERSIONING_WORKFLOW.md](./docs/VERSIONING_WORKFLOW.md)
 - **Plantilla maestra de CV en texto (base adaptable por vacante):** [plantilla_maestra.md](./plantilla_maestra.md)
 - **Protocolo de desarrollo para agente IA (v1):** [skills/cv-builder-agent/SKILL.md](./skills/cv-builder-agent/SKILL.md)
